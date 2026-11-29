@@ -110,7 +110,7 @@ function StepIcon({ isDone }: { isDone: boolean }) {
           <motion.span
             animate={{ opacity: 1 }}
             aria-hidden="true"
-            className="h-4 w-4 animate-spin rounded-full border-2 border-light-gray border-t-primary motion-reduce:animate-none"
+            className="h-4 w-4 animate-spin rounded-full border-2 border-light-gray border-t-primary [animation-duration:0.6s] motion-reduce:animate-none"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             key="working"

@@ -20,6 +20,7 @@ import { toast } from "@/components/ui/use-toast";
 import useAvailabilityEntry from "@/hooks/useAvailabilityEntry";
 import useAvailabilityGridStore, { isEditMode } from "@/store/availabilityGridStore";
 import { cn } from "@/utils/cn";
+import { EASE_OUT, SLIDE_DURATION_S } from "@/utils/motion";
 
 import BestTimesAvailableSwitch from "./availability-grid/best-times-available-switch";
 import EditAvailabilityDialog from "./availability-grid/dialog/edit-availability-dialog";
@@ -53,7 +54,8 @@ interface SettingsIslandProps {
 }
 
 // shared hover + press-down feedback for every button in the control bar
-const PRESSABLE = "transition-[background-color,transform] duration-150 active:scale-95 motion-reduce:transition-none";
+const PRESSABLE =
+  "transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.97] motion-reduce:transition-none";
 // how long the copy button stays green with a check after copying
 const COPIED_FEEDBACK_MS = 1500;
 
@@ -170,7 +172,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
         {/* The card's width follows its contents with an ease-out transition so switching modes isn't jumpy */}
         <div
           aria-label="Availability controls"
-          className="card h-auto w-auto overflow-hidden rounded-2xl p-0 transition-[width] duration-300 ease-out motion-reduce:transition-none"
+          className="card h-auto w-auto overflow-hidden rounded-2xl p-0 transition-[width] duration-200 ease-out-strong motion-reduce:transition-none"
           role="toolbar"
           style={{ width: contentWidth === null ? undefined : contentWidth + 2 }}
         >
@@ -192,7 +194,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                   className="absolute inset-y-0 left-0 rounded-xl"
                   initial={false}
                   style={{ width: modePillRect.width }}
-                  transition={{ duration: reduceMotion ? 0 : 0.3, ease: "easeOut" }}
+                  transition={{ duration: reduceMotion ? 0 : SLIDE_DURATION_S, ease: EASE_OUT }}
                 />
                 <Button
                   aria-pressed={!editing}
@@ -272,7 +274,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                   <Check
                     absoluteStrokeWidth
                     aria-hidden="true"
-                    className="h-[15px] w-[15px] duration-200 animate-in fade-in-0 zoom-in-50"
+                    className="h-[15px] w-[15px] duration-200 ease-out-strong animate-in fade-in-0 zoom-in-95"
                     strokeWidth={1.75}
                   />
                 ) : (

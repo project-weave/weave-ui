@@ -23,6 +23,7 @@ import { EventDate } from "@/types/Timeslot";
 import { cn } from "@/utils/cn";
 import { formatEventDateRange } from "@/utils/date";
 import { markEventJustCreated } from "@/utils/justCreatedEvent";
+import { EASE_OUT, SLIDE_DURATION_S } from "@/utils/motion";
 import { getTimeZoneOption, isSupportedTimeZone } from "@/utils/timeZone";
 
 import EventDateCalendar from "./no-ssr-event-date-calendar";
@@ -408,7 +409,7 @@ export default function NewEventForm() {
             )}
             exit="shiftDown"
             initial="shiftDown"
-            transition={{ ease: "easeInOut" }}
+            transition={{ duration: SLIDE_DURATION_S, ease: EASE_OUT }}
             variants={{
               shiftDown: { opacity: 0, translateY: 70 },
               shiftUp: { opacity: 1, translateY: 0 }

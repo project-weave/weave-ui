@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 import { cn } from "@/utils/cn";
+import { EASE_OUT, SLIDE_DURATION_S } from "@/utils/motion";
 
 export type SlidingToggleOption<T extends number | string> = {
   // background of the sliding pill while this option is selected
@@ -69,7 +70,7 @@ export default function SlidingToggle<T extends number | string>({
         className="absolute inset-y-0 left-0 rounded-[5px]"
         initial={false}
         style={{ width: pill.width }}
-        transition={{ duration: reduceMotion ? 0 : 0.3, ease: "easeOut" }}
+        transition={{ duration: reduceMotion ? 0 : SLIDE_DURATION_S, ease: EASE_OUT }}
       />
       {options.map((option, index) => {
         const isSelected = index === selectedIndex;
@@ -77,7 +78,7 @@ export default function SlidingToggle<T extends number | string>({
           <button
             aria-checked={isSelected}
             className={cn(
-              "relative flex flex-1 items-center justify-center gap-[5px] whitespace-nowrap rounded-[5px] px-2 text-sm font-normal leading-[1.105] outline-none transition-[color,background-color,transform] duration-300 focus-visible:ring-2 focus-visible:ring-ring active:scale-95 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none",
+              "relative flex flex-1 items-center justify-center gap-[5px] whitespace-nowrap rounded-[5px] px-2 text-sm font-normal leading-[1.105] outline-none transition-[color,background-color,transform] duration-200 ease-out-strong focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none",
               isSelected ? (option.activeTextClassName ?? "text-black") : "text-text-light hover:bg-black/5"
             )}
             disabled={disabled}

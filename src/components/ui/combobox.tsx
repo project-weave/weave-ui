@@ -184,7 +184,7 @@ export default function Combobox<T extends ComboboxOption>({
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
           align="start"
-          className="z-50 w-[var(--radix-popover-trigger-width)] rounded-md border bg-white p-1 shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+          className="z-50 w-[var(--radix-popover-trigger-width)] origin-[var(--radix-popover-content-transform-origin)] rounded-md border bg-white p-1 shadow-md outline-none duration-150 ease-out-strong data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
           onInteractOutside={(e) => {
             // clicking back into the field keeps the list open
             if (e.target === inputRef.current) e.preventDefault();

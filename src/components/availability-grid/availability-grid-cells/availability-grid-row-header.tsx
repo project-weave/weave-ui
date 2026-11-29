@@ -79,7 +79,7 @@ export default function AvailabilityGridRowHeader({
   return (
     <div
       className={cn(
-        "flex -translate-y-1.5 justify-end whitespace-nowrap text-2xs font-normal duration-300 sm:-translate-y-2",
+        "flex -translate-y-1.5 justify-end whitespace-nowrap text-2xs font-normal sm:-translate-y-2",
         { "opacity-0": originalDateTime.getMinutes() !== 0 },
         { "font-semibold opacity-100": isHighlighted }
       )}

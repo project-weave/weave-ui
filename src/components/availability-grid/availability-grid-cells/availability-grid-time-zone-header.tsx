@@ -32,7 +32,7 @@ export default function AvailabilityGridTimeZoneHeader() {
             <PopoverTrigger asChild>
               <button
                 aria-label="Add a time zone to compare"
-                className="flex h-6 w-5 items-center justify-center rounded-md text-dark-gray transition-[background-color,color,transform] duration-150 hover:bg-input hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+                className="flex h-6 w-5 items-center justify-center rounded-md text-dark-gray transition-[background-color,color,transform] duration-150 hover:bg-input hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
                 title="Add a time zone"
                 type="button"
               >

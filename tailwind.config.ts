@@ -17,6 +17,10 @@ export default {
       padding: "2rem"
     },
     extend: {
+      // strong ease-out (starts fast, settles gently) for anything entering, leaving or responding
+      transitionTimingFunction: {
+        "out-strong": "cubic-bezier(0.23, 1, 0.32, 1)"
+      },
       // corner sizes: 12px for big surfaces (cards, modals), 10px for controls (buttons, inputs, dropdowns,
       // toggles, arrows, menus), 8px for small items (chips, list rows, calendar days). The floating control
       // dock is 16px with 12px buttons inside.

@@ -157,7 +157,7 @@ export default function AvailabilityGrid() {
   function animateEditAvailabilityButton() {
     if (!scope.current) return;
     animate(scope.current, {
-      transition: { duration: 0.5, ease: "easeInOut" },
+      transition: { duration: 0.3, ease: "easeInOut" },
       x: [0, -5, 5, -5, 5, 0]
     });
   }
@@ -282,7 +282,7 @@ export default function AvailabilityGrid() {
       <div
         aria-hidden="true"
         className={cn(
-          "editing-border pointer-events-none absolute -inset-px z-40 rounded-[inherit] opacity-0 transition-opacity duration-500 ease-out motion-reduce:transition-none",
+          "editing-border pointer-events-none absolute -inset-px z-40 rounded-[inherit] opacity-0 transition-opacity duration-300 ease-out-strong motion-reduce:transition-none",
           mode === AvailabilityGridMode.EDIT && "opacity-100"
         )}
       />
