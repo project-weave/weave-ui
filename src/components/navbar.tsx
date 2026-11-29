@@ -16,9 +16,9 @@ const MENU_ITEM =
   "w-full rounded-sm px-3 py-2.5 text-left text-sm text-black transition-colors hover:bg-light-gray/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
- * Top bar on every page: the Weave logo mark and wordmark in purple, two info links and
- * Log in (not built yet: they say "Coming soon"), and "+ New Weave". On phones everything but the
- * wordmark sits in a menu behind the button on the right.
+ * Top bar on every page: the Weave logo and wordmark, two info links and Log in (not built yet: they say
+ * "Coming soon"). On phones everything but the logo sits in a menu, which also offers "New Weave" away
+ * from the home page (on the home page that button lives in the hero).
  */
 export default function NavBar() {
   const pathname = usePathname();
@@ -35,13 +35,10 @@ export default function NavBar() {
     toast({ description: "Coming soon", duration: 2000 });
   }
 
-  // on the home page it jumps to the form; anywhere else it goes home
-  function createAWeave() {
+  // goes home to the new event form
+  function newWeave() {
     setMenuOpen(false);
-    if (!isHome) return router.push("/");
-    const form = document.getElementById("new-event-form");
-    form?.scrollIntoView({ behavior: "smooth", block: "center" });
-    form?.querySelector<HTMLInputElement>("input[name=name]")?.focus({ preventScroll: true });
+    router.push("/");
   }
 
   return (
@@ -52,19 +49,18 @@ export default function NavBar() {
           <div className="flex items-center gap-6">
             <Link
               aria-label="Weave home"
-              className="flex items-center gap-1.5 rounded-md text-lg font-medium tracking-tight text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               href="/"
             >
+              {/* the purple mark with the wordmark, the mark exactly as tall as the W */}
               <Image
-                alt=""
-                aria-hidden="true"
-                className="h-[18px] w-auto"
-                height={52}
+                alt="Weave"
+                className="h-[17px] w-auto"
+                height={17}
                 priority
-                src="/logo-mark.svg"
-                width={63}
+                src="/logo-wordmark.svg"
+                width={100}
               />
-              Weave
             </Link>
             <div className="hidden items-center gap-5 sm:flex">
               <button className={LINK} onClick={comingSoon} type="button">
@@ -80,10 +76,6 @@ export default function NavBar() {
             <button className={LINK} onClick={comingSoon} type="button">
               Log in
             </button>
-            <Button onClick={createAWeave} type="button">
-              <Plus aria-hidden="true" className="h-[17px] w-[17px]" strokeWidth={1.75} />
-              New Weave
-            </Button>
           </div>
 
           {/* phones: one menu button, opening a left-aligned list */}
@@ -115,15 +107,26 @@ export default function NavBar() {
               <button className={MENU_ITEM} onClick={comingSoon} type="button">
                 Log in
               </button>
-              <div className="mx-3 my-1 h-px bg-light-gray" />
-              <Button className="justify-start" onClick={createAWeave} type="button">
-                <Plus aria-hidden="true" className="h-[17px] w-[17px]" strokeWidth={1.75} />
-                New Weave
-              </Button>
+              {!isHome && (
+                <>
+                  <div className="mx-3 my-1 h-px bg-light-gray" />
+                  <NewWeaveButton className="justify-start" onClick={newWeave} />
+                </>
+              )}
             </PopoverContent>
           </Popover>
         </div>
       </div>
     </nav>
+  );
+}
+
+/** "+ New Weave": the call to action in the home page hero and, on other pages, the top right of the nav. */
+export function NewWeaveButton({ className, onClick }: { className?: string; onClick: () => void }) {
+  return (
+    <Button className={className} onClick={onClick} type="button">
+      <Plus aria-hidden="true" className="h-[17px] w-[17px]" strokeWidth={1.75} />
+      New Weave
+    </Button>
   );
 }
