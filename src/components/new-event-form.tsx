@@ -40,6 +40,8 @@ const CREATING = "Creating…";
 const TO = "–";
 // same as the --primary-purple colour token, for the sliding toggle animation
 const PRIMARY_PURPLE = "rgb(151, 71, 255)";
+// the one button that keeps the old size: 40px tall with 16px sides (every other button has 6px all round)
+const CREATE_WEAVE_BUTTON = "h-10 px-4 py-0 leading-normal";
 
 export default function NewEventForm() {
   const [currentCalendarMonth, setCurrentCalendarMonth] = useState(format(startOfToday(), MONTH_FORMAT));
@@ -424,7 +426,7 @@ export default function NewEventForm() {
             }}
           >
             <Button
-              className="w-full max-w-[26rem]"
+              className={cn("w-full max-w-[26rem]", CREATE_WEAVE_BUTTON)}
               disabled={!isFormValid || isPending || isSuccess}
               form="new-event-form"
               type="submit"
@@ -435,7 +437,7 @@ export default function NewEventForm() {
         )}
       </AnimatePresence>
       <Button
-        className="z-[999] hidden w-full align-bottom xs:block"
+        className={cn("z-[999] hidden w-full align-bottom xs:block", CREATE_WEAVE_BUTTON)}
         disabled={!isFormValid || isPending || isSuccess}
         form="new-event-form"
         type="submit"

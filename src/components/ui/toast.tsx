@@ -9,7 +9,7 @@ import { cn } from "@/utils/cn";
 
 const ToastProvider = ToastPrimitives.Provider;
 
-// Toasts sit just above the floating control bar (1rem/1.5rem from the bottom, 54px tall) and slide up from
+// Toasts sit just above the floating control bar (1rem/1.5rem from the bottom, 42px tall) and slide up from
 // under it. Layering: above the calendar and its editing ring (z-40), below the control bar (z-[48]) and modals.
 const ToastViewport = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Viewport>,
@@ -17,7 +17,7 @@ const ToastViewport = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Viewport
     className={cn(
-      "pointer-events-none fixed bottom-[calc(1rem+54px+0.5rem+env(safe-area-inset-bottom))] left-1/2 z-[45] flex w-max max-w-[calc(100vw-10px)] -translate-x-1/2 flex-col items-center sm:bottom-[calc(1.5rem+54px+0.5rem+env(safe-area-inset-bottom))]",
+      "pointer-events-none fixed bottom-[calc(1rem+42px+0.5rem+env(safe-area-inset-bottom))] left-1/2 z-[45] flex w-max max-w-[calc(100vw-10px)] -translate-x-1/2 flex-col items-center sm:bottom-[calc(1.5rem+42px+0.5rem+env(safe-area-inset-bottom))]",
       className
     )}
     ref={ref}
@@ -27,7 +27,7 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
 const toastVariants = cva(
-  "group pointer-events-none relative flex max-w-full items-center overflow-hidden whitespace-nowrap h-[54px] rounded-xl border px-5 py-0 shadow-[0_8px_24px_rgba(0,0,0,0.08)] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:duration-200 data-[state=closed]:duration-200 data-[state=open]:ease-out-strong data-[state=closed]:ease-out-strong data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-[calc(100%+0.75rem)] data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom-[calc(100%+0.75rem)]",
+  "group pointer-events-none relative flex max-w-full items-center overflow-hidden whitespace-nowrap rounded-xl border px-5 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:duration-200 data-[state=closed]:duration-200 data-[state=open]:ease-out-strong data-[state=closed]:ease-out-strong data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-[calc(100%+0.75rem)] data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom-[calc(100%+0.75rem)]",
   {
     defaultVariants: {
       variant: "default"

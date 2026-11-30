@@ -13,10 +13,11 @@ const buttonVariants = cva(
     },
     variants: {
       size: {
-        // matches the buttons in the floating control dock: 40px tall, 16px each side, 14px text, 6px corners (everything inside a 12px card gets 6px).
-        // Inputs, dropdowns, the sliding toggle and the calendar arrows use the same height and corners.
-        default: "h-10 gap-1.5 rounded-[6px] px-4 py-0 text-sm font-normal",
-        icon: "h-10 w-10",
+        // 6px of space on every side of a 16px line of text (or a 16px icon): 28px tall, 6px corners.
+        // Inputs, dropdowns, the sliding toggles, the dock, the arrows and the mini calendar days use the same.
+        // (Create Weave is the one exception: it stays 40px tall with 16px sides.)
+        default: "h-7 gap-1.5 rounded-[6px] p-[6px] text-sm font-normal leading-4",
+        icon: "h-7 w-7 p-[6px]",
         lg: "h-11 rounded-[6px] px-8",
         sm: "h-9 rounded-[6px] px-3"
       },
