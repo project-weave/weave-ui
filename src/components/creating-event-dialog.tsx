@@ -41,8 +41,9 @@ export default function CreatingEventDialog({ completedSteps, isCreated, open, s
         onEscapeKeyDown={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
         onOpenAutoFocus={(e) => e.preventDefault()}
-        // above everything on the page, including the phone's pinned Create Weave button
-        overlayClassName="z-[1000] bg-white backdrop-blur-none"
+        // above everything on the page, including the phone's pinned Create Weave button. It appears at once
+        // (no fade in): while it faded in, the form and its Create Weave button showed through
+        overlayClassName="z-[1000] bg-white backdrop-blur-none data-[state=open]:!animate-none"
         showCloseButton={false}
       >
         <DialogTitle className="sr-only">{isCreated ? "Event created" : "Creating your event"}</DialogTitle>
