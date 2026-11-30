@@ -54,7 +54,7 @@ export default function LandingPage() {
       {/* same side padding and width as the cards below, so the heading lines up with the form. The hero takes
           most of the first screen, with the top of the form showing below it */}
       <div className="flex min-h-[calc(100svh-9rem)] w-full flex-col justify-center px-6 py-20 sm:px-8 md:min-h-[calc(100svh-12rem)] lg:px-5">
-        <div className="mx-auto w-full max-w-[82rem]">
+        <div className="mx-auto w-full max-w-[82rem] max-lg:max-w-[var(--stacked-max-width)]">
           <h1 className="text-[1.75rem] font-medium leading-[2.25rem] tracking-tight text-black sm:text-[2rem] sm:leading-[2.5rem]">
             Find time for what&apos;s <span className="text-primary">important</span>
           </h1>

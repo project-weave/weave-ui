@@ -4,6 +4,9 @@
 
 @layer base {
   :root {
+    /* Below the lg breakpoint the cards stack in one column. They (and the heading on the home page) never get
+       wider than this, on any screen: the create form and the availability page both stop at 586px, centred. */
+    --stacked-max-width: 586px;
     /* no pure black or white: dark grey text on soft off-white surfaces */
     --background: 250, 250, 248;
     --foreground: 38, 38, 38;
