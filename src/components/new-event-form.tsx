@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { format, parse, parseISO, startOfToday } from "date-fns";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -15,10 +16,13 @@ import { Button } from "@/components/ui/button";
 import { FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import SlidingToggle from "@/components/ui/sliding-toggle";
+import { TOAST_ICONS } from "@/components/ui/toast-icons";
 import { useToast } from "@/components/ui/use-toast";
 import useCreateEvent, { CreateEventRequest } from "@/hooks/requests/useCreateEvent";
+import { GetEventResponse } from "@/hooks/requests/useGetEvent";
+import useUpdateEvent from "@/hooks/requests/useUpdateEvent";
 import useElementInView from "@/hooks/useElementInView";
-import { AvailabilityType, EventForm, EventFormSchema } from "@/types/Event";
+import { AvailabilityType, Event, EventForm, EventFormSchema } from "@/types/Event";
 import { EventDate } from "@/types/Timeslot";
 import { cn } from "@/utils/cn";
 import { formatEventDateRange } from "@/utils/date";
@@ -41,10 +45,32 @@ const TO = "–";
 // same as the --primary-purple colour token, for the sliding toggle animation
 const PRIMARY_PURPLE = "rgb(151, 71, 255)";
 
-export default function NewEventForm() {
-  const [currentCalendarMonth, setCurrentCalendarMonth] = useState(format(startOfToday(), MONTH_FORMAT));
-  const [selectedDates, setSelectedDates] = useState(new Set<EventDate>());
-  const [selectedDaysOfWeek, setSelectedDaysOfWeek] = useState(new Set<EventDate>());
+const SAVE = "Save";
+const SAVING = "Saving…";
+
+type NewEventFormProps = {
+  // editing an existing event (from its page): the form starts with the event's details, shows only the form
+  // column and its button says Save. Without it, this is the home page's create form.
+  editing?: { event: Event; onSaved: () => void };
+};
+
+export default function NewEventForm({ editing }: NewEventFormProps = {}) {
+  const editedEvent = editing?.event;
+  const isEditingSpecificDates = !!editedEvent?.isSpecificDates;
+  const [currentCalendarMonth, setCurrentCalendarMonth] = useState(() =>
+    format(
+      isEditingSpecificDates && editedEvent!.dates.length > 0
+        ? parseISO([...editedEvent!.dates].sort()[0])
+        : startOfToday(),
+      MONTH_FORMAT
+    )
+  );
+  const [selectedDates, setSelectedDates] = useState(
+    () => new Set<EventDate>(isEditingSpecificDates ? editedEvent!.dates : [])
+  );
+  const [selectedDaysOfWeek, setSelectedDaysOfWeek] = useState(
+    () => new Set<EventDate>(editedEvent && !editedEvent.isSpecificDates ? editedEvent.dates : [])
+  );
 
   const isSubmitAttempted = useRef(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -53,25 +79,38 @@ export default function NewEventForm() {
   const daysOfWeekPickerRef = useRef<HTMLDivElement>(null);
 
   const form = useForm<EventForm>({
-    defaultValues: {
-      availabilityType: AvailabilityType.SPECIFIC_DATES,
-      daysOfTheWeek: new Set<EventDate>(),
-      name: "",
-      specificDates: new Set<EventDate>(),
-      timeRange: {
-        endTime: "21:00:00",
-        startTime: "09:00:00"
-      },
-      timeZone: "America/Vancouver"
-    },
+    defaultValues: editedEvent
+      ? {
+          availabilityType: editedEvent.isSpecificDates
+            ? AvailabilityType.SPECIFIC_DATES
+            : AvailabilityType.DAYS_OF_WEEK,
+          daysOfTheWeek: new Set<EventDate>(editedEvent.isSpecificDates ? [] : editedEvent.dates),
+          name: editedEvent.name,
+          specificDates: new Set<EventDate>(editedEvent.isSpecificDates ? editedEvent.dates : []),
+          timeRange: { endTime: editedEvent.endTime, startTime: editedEvent.startTime },
+          timeZone: editedEvent.timeZone
+        }
+      : {
+          availabilityType: AvailabilityType.SPECIFIC_DATES,
+          daysOfTheWeek: new Set<EventDate>(),
+          name: "",
+          specificDates: new Set<EventDate>(),
+          timeRange: {
+            endTime: "21:00:00",
+            startTime: "09:00:00"
+          },
+          timeZone: "America/Vancouver"
+        },
     mode: "onSubmit",
     resolver: zodResolver(EventFormSchema)
   });
 
+  // a new event starts in the visitor's own time zone; an edited one keeps its own
   useEffect(() => {
+    if (editedEvent) return;
     const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (isSupportedTimeZone(detected)) form.setValue("timeZone", detected);
-  }, [form]);
+  }, [editedEvent, form]);
 
   // custom validation for form
   const isFormValid =
@@ -115,6 +154,8 @@ export default function NewEventForm() {
   const { toast } = useToast();
   const router = useRouter();
   const { isPending, isSuccess, mutateAsync } = useCreateEvent();
+  const { isPending: isSaving, mutateAsync: saveEvent } = useUpdateEvent();
+  const queryClient = useQueryClient();
   // the "creating your Weave" animation: which details have been read back so far, then "Event created"
   const [creating, setCreating] = useState<{
     completedSteps: number;
@@ -163,6 +204,24 @@ export default function NewEventForm() {
       startTime,
       timeZone
     };
+
+    if (editedEvent) {
+      // Show the change straight away: close the modal and update the event on the page (name, dates and
+      // times in the left column and the grid) while it saves. If saving fails, put the old details back.
+      const queryKey = ["event", editedEvent.id];
+      const previous = queryClient.getQueryData<GetEventResponse>(queryKey);
+      if (previous)
+        queryClient.setQueryData<GetEventResponse>(queryKey, { ...previous, event: { ...previous.event, ...req } });
+      editing?.onSaved();
+      try {
+        await saveEvent({ eventId: editedEvent.id, request: req });
+        toast({ description: "Event saved", duration: 3000, icon: TOAST_ICONS.done, variant: "success" });
+      } catch {
+        if (previous) queryClient.setQueryData(queryKey, previous);
+        toast({ description: "Couldn't save event. Try again.", duration: 3000, variant: "failure" });
+      }
+      return;
+    }
 
     const steps: CreatingEventStep[] = [
       { activeLabel: "Reading event name", doneLabel: "Event name", value: name },
@@ -444,6 +503,37 @@ export default function NewEventForm() {
       </Button>
     </>
   );
+
+  if (editedEvent) {
+    // the create form's column on its own, filled in with the event's details
+    return (
+      <FormProvider {...form}>
+        <form
+          autoComplete="off"
+          className="flex w-full min-w-0 select-none flex-col"
+          id="edit-event-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            isSubmitAttempted.current = true;
+            (document.activeElement as HTMLElement | null)?.blur();
+            if (form.formState.isSubmitting || isSaving) return;
+            form.handleSubmit(onSubmit, onInvalid)();
+          }}
+          ref={formRef}
+        >
+          <div className="mb-5 flex flex-col">{eventNameInput}</div>
+          <div className="mb-6 flex w-full flex-col">{startAndEndTimeInput}</div>
+          <div className="mb-6"> {timeZoneDropdown}</div>
+          <div className="mb-5 flex flex-col">{availabilityTypeInput}</div>
+          <div className="mb-6">{dateSelector}</div>
+          <Button className="w-full" disabled={!isFormValid || isSaving} type="submit">
+            {isSaving ? SAVING : SAVE}
+          </Button>
+        </form>
+      </FormProvider>
+    );
+  }
 
   return (
     <>

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useId, useState } from "react";
 
+import EditEventButton from "@/components/edit-event-dialog";
 import useAvailabilityGridStore from "@/store/availabilityGridStore";
 import { AvailabilityType } from "@/types/Event";
 import { cn } from "@/utils/cn";
@@ -19,7 +20,10 @@ export default function AvailabilityMobileHeader() {
 
   return (
     <section aria-label="Event details" className="card h-auto overflow-hidden px-4 py-3 lg:hidden">
-      <h1 className="break-words text-lg font-medium [overflow-wrap:anywhere]">{eventName}</h1>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="min-w-0 break-words text-lg font-medium [overflow-wrap:anywhere]">{eventName}</h1>
+        <EditEventButton className="-my-1.5 -mr-3" />
+      </div>
       <p className="mt-1 text-xs text-text-light">
         {formatEventDateRange(sortedEventDates, availabilityType === AvailabilityType.SPECIFIC_DATES)}
       </p>

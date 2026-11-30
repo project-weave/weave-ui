@@ -26,13 +26,24 @@ const ToastViewport = React.forwardRef<
 ));
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
+// where "top" toasts sit: just under the top bar (52px, 60px from md up), above the page's cards
+export const TOP_TOAST_VIEWPORT = "bottom-auto top-[3.25rem] md:top-[3.75rem] sm:bottom-auto z-[46]";
+
 const toastVariants = cva(
-  "group pointer-events-none relative flex max-w-full items-center overflow-hidden whitespace-nowrap rounded-[24px] border px-5 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:duration-200 data-[state=closed]:duration-200 data-[state=open]:ease-out-strong data-[state=closed]:ease-out-strong data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-[calc(100%+0.75rem)] data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom-[calc(100%+0.75rem)]",
+  "group pointer-events-none relative flex max-w-full items-center overflow-hidden whitespace-nowrap rounded-[24px] border px-5 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:duration-200 data-[state=closed]:duration-200 data-[state=open]:ease-out-strong data-[state=closed]:ease-out-strong data-[state=open]:animate-in data-[state=closed]:animate-out",
   {
     defaultVariants: {
+      placement: "bottom",
       variant: "default"
     },
     variants: {
+      // "bottom" (most toasts): above the control dock, sliding up from under it. "top": just under the top
+      // bar, above the page's cards, sliding down from it (used for "Coming soon")
+      placement: {
+        bottom:
+          "data-[state=open]:slide-in-from-bottom-[calc(100%+0.75rem)] data-[state=closed]:slide-out-to-bottom-[calc(100%+0.75rem)]",
+        top: "data-[state=open]:slide-in-from-top-[calc(100%+0.75rem)] data-[state=closed]:slide-out-to-top-[calc(100%+0.75rem)]"
+      },
       variant: {
         // every toast uses the same look: a light grey pill (like the date buttons) with black text
         default: "border-light-gray bg-input text-black",
@@ -46,8 +57,8 @@ const toastVariants = cva(
 const Toast = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Root>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> & VariantProps<typeof toastVariants>
->(({ className, variant, ...props }, ref) => {
-  return <ToastPrimitives.Root className={cn(toastVariants({ variant }), className)} ref={ref} {...props} />;
+>(({ className, placement, variant, ...props }, ref) => {
+  return <ToastPrimitives.Root className={cn(toastVariants({ placement, variant }), className)} ref={ref} {...props} />;
 });
 Toast.displayName = ToastPrimitives.Root.displayName;
 
