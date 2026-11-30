@@ -405,15 +405,16 @@ function DateButton({
       variant={isDaySelected ? "default" : "outline"}
     >
       {format(day, "d")}
-      {/* today gets a small red dot above its number when picking dates (not on the event page, and not
-          once it's selected: then it's just purple like any other selected day) */}
+      {/* today gets a small red dot under its number, like the dot under an open app in the Mac dock, when
+          picking dates (not on the event page, and not once it's selected: then it's just purple like any
+          other selected day) */}
       {isToday(day) && !isViewMode && !isDaySelected && (
         <span
           aria-hidden="true"
           className={cn(
-            "absolute left-1/2 top-[4px] h-[3px] w-[3px] -translate-x-1/2 rounded-full",
+            "absolute bottom-[2px] left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full",
             "bg-red",
-            size === "large" && "top-[18%] h-1.5 w-1.5"
+            size === "large" && "bottom-[calc(18%+1px)] h-1.5 w-1.5"
           )}
         />
       )}
