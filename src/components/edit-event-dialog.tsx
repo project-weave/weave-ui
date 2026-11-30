@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import useGetEvent from "@/hooks/requests/useGetEvent";
 import useAvailabilityGridStore from "@/store/availabilityGridStore";
 import { cn } from "@/utils/cn";
+import { showComingSoon } from "@/utils/comingSoon";
 
 // Calendar with a pencil, drawn in the button's text colour. At 14px its lines are the same ~0.9px as the
 // Best times star's (the star is 14px with a 1.5 stroke on a 24 grid; this icon is on a 25 grid)
@@ -53,6 +54,9 @@ function CalendarEditIcon({ className }: { className?: string }) {
   );
 }
 
+// turn on once weave-api's PUT /v1/event/:event_id is deployed
+const EDIT_EVENT_ENABLED = false;
+
 /**
  * "Edit event" (a calendar-edit icon, the size of the Best times star) beside the event's title. Opens the create form's column, filled in
  * with the event's details, as a modal; Save updates the event. Events are made without accounts, so anyone
@@ -73,7 +77,9 @@ export default function EditEventButton({ className }: { className?: string }) {
           className
         )}
         disabled={!data}
-        onClick={() => setOpen(true)}
+        // editing events needs the API's PUT /v1/event/:event_id, which isn't deployed yet: until then the
+        // icon is just for show and says "Coming soon" (flip EDIT_EVENT_ENABLED once it's live)
+        onClick={() => (EDIT_EVENT_ENABLED ? setOpen(true) : showComingSoon())}
         title="Edit event"
         type="button"
       >

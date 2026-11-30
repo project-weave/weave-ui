@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useToast } from "@/components/ui/use-toast";
+import { showComingSoon } from "@/utils/comingSoon";
 
 const LINK =
   "rounded-none text-[13px] text-text-light transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -23,7 +23,6 @@ const MENU_ITEM =
 export default function NavBar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { toast } = useToast();
   const [menuOpen, setMenuOpen] = useState(false);
   const isHome = pathname === "/";
 
@@ -32,7 +31,7 @@ export default function NavBar() {
 
   function comingSoon() {
     setMenuOpen(false);
-    toast({ description: "Coming soon", duration: 2000 });
+    showComingSoon();
   }
 
   // goes home to the new event form
