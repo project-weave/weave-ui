@@ -263,10 +263,12 @@ const EventDateCalendar = ({
 
 export default EventDateCalendar;
 
-// both calendars' month arrows: a 16px chevron with 6px all round (28px). The big calendar's have 6px corners,
-// the mini calendar's 3px like its days
-const NAV_ARROW_SIZE = "h-7 w-7 rounded-[6px] p-[6px] [&_svg]:h-4 [&_svg]:w-4";
-const MINI_NAV_ARROW_SIZE = "h-7 w-7 rounded-[3px] p-[6px] [&_svg]:h-4 [&_svg]:w-4";
+// month arrows scale with the calendar too
+const NAV_ARROW_SIZE =
+  "h-[calc(var(--u)*2.5)] w-[calc(var(--u)*2.5)] rounded-[6px] [&_svg]:h-[var(--u)] [&_svg]:w-[var(--u)]";
+// the mini calendar's arrows are smaller (28px, 3px corners, like its days) so they don't crowd the month title
+const MINI_NAV_ARROW_SIZE =
+  "h-[calc(var(--u)*1.75)] w-[calc(var(--u)*1.75)] rounded-[3px] [&_svg]:h-[calc(var(--u)*0.875)] [&_svg]:w-[calc(var(--u)*0.875)]";
 
 function DateButton({
   day,
@@ -345,7 +347,7 @@ function DateButton({
       aria-label={format(day, "EEEE, MMMM d, yyyy")}
       aria-pressed={isViewMode ? !!isDayVisible : isDaySelected}
       className={cn(
-        "relative my-[calc(var(--u)*0.1875)] flex h-7 cursor-pointer touch-none items-center justify-center rounded-[var(--day-r)] p-[6px] text-[calc(var(--u)*0.875)] font-normal leading-4 outline-none transition-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
+        "relative my-[calc(var(--u)*0.1875)] flex h-[calc(var(--u)*2)] cursor-pointer touch-none items-center justify-center rounded-[var(--day-r)] p-[1px] text-[calc(var(--u)*0.875)] font-normal outline-none transition-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
         !isDaySelected
           ? {
               "border-transparent hover:bg-light-gray": true,
@@ -410,7 +412,7 @@ function DateButton({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute bottom-0 left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full",
+            "absolute bottom-[2px] left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full",
             "bg-red",
             size === "large" && "bottom-[calc(18%+1px)] h-1.5 w-1.5"
           )}

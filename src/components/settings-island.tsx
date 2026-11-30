@@ -180,7 +180,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
             {hasStarted ? (
               <div
                 aria-label="Availability mode"
-                className="relative flex h-7 shrink-0 items-stretch overflow-hidden rounded-[6px] bg-input"
+                className="relative flex h-10 shrink-0 items-stretch overflow-hidden rounded-[6px] bg-input"
                 role="group"
               >
                 {/* one pill slides between View and Edit, changing from red to yellow as it goes */}
@@ -199,7 +199,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                 <Button
                   aria-pressed={!editing}
                   className={cn(
-                    "relative h-7 gap-1.5 rounded-[3px] bg-transparent p-[6px] text-sm leading-4 text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
+                    "relative h-10 gap-1.5 rounded-[3px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
                     PRESSABLE,
                     !editing && "hover:bg-transparent"
                   )}
@@ -215,7 +215,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                 <Button
                   aria-pressed={editing}
                   className={cn(
-                    "relative h-7 gap-1.5 rounded-[3px] bg-transparent p-[6px] text-sm leading-4 text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
+                    "relative h-10 gap-1.5 rounded-[3px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
                     PRESSABLE,
                     editing && "hover:bg-transparent"
                   )}
@@ -231,7 +231,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
               </div>
             ) : (
               <Button
-                className={cn("h-7 shrink-0 rounded-[6px] p-[6px] text-sm leading-4", PRESSABLE)}
+                className={cn("h-10 shrink-0 rounded-[6px] px-4 text-sm", PRESSABLE)}
                 disabled={isSaving}
                 onClick={openAvailability}
                 type="button"
@@ -243,7 +243,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
             {editing ? (
               <Button
                 className={cn(
-                  "h-7 shrink-0 rounded-[6px] bg-success p-[6px] text-sm leading-4 text-black hover:bg-success/70",
+                  "h-10 shrink-0 rounded-[6px] bg-success px-3 text-sm text-black hover:bg-success/70",
                   PRESSABLE
                 )}
                 disabled={isSaving}
@@ -261,7 +261,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
               <Button
                 aria-label={copied ? "Link copied" : "Copy event link"}
                 className={cn(
-                  "h-7 w-7 shrink-0 rounded-[6px] p-[6px] hover:bg-light-gray",
+                  "h-10 w-10 shrink-0 rounded-[6px] p-0 hover:bg-light-gray",
                   PRESSABLE,
                   copied && "bg-success hover:bg-success"
                 )}
