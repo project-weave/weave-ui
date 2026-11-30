@@ -8,7 +8,8 @@ import useGetEvent from "@/hooks/requests/useGetEvent";
 import useAvailabilityGridStore from "@/store/availabilityGridStore";
 import { cn } from "@/utils/cn";
 
-// calendar with a pencil, drawn in the button's text colour
+// calendar with a pencil, drawn in the button's text colour. Strokes stay 1.5px at any size, like the
+// Best times star
 function CalendarEditIcon({ className }: { className?: string }) {
   return (
     <svg aria-hidden="true" className={className} fill="none" viewBox="0 0 25 25">
@@ -18,6 +19,7 @@ function CalendarEditIcon({ className }: { className?: string }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
+        vectorEffect="non-scaling-stroke"
       />
       <path
         d="M12 21H20C21.1046 21 22 20.1046 22 19V10H4V13M10 4V2M10 4V6M10 4H17.5"
@@ -25,6 +27,7 @@ function CalendarEditIcon({ className }: { className?: string }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
+        vectorEffect="non-scaling-stroke"
       />
       <path
         d="M22 10V6C22 4.89543 21.1046 4 20 4H18"
@@ -32,21 +35,30 @@ function CalendarEditIcon({ className }: { className?: string }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
+        vectorEffect="non-scaling-stroke"
       />
-      <path d="M18 2V6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} />
+      <path
+        d="M18 2V6"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+        vectorEffect="non-scaling-stroke"
+      />
       <path
         d="M4 10V6C4 4.89543 4.8954 4 6 4H6.5"
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
+        vectorEffect="non-scaling-stroke"
       />
     </svg>
   );
 }
 
 /**
- * "Edit event" (calendar icon + label) beside the event's title. Opens the create form's column, filled in
+ * "Edit event" (a calendar-edit icon, the size of the Best times star) beside the event's title. Opens the create form's column, filled in
  * with the event's details, as a modal; Save updates the event. Events are made without accounts, so anyone
  * with the link can edit them.
  */
@@ -57,17 +69,19 @@ export default function EditEventButton({ className }: { className?: string }) {
 
   return (
     <Dialog onOpenChange={setOpen} open={open}>
+      {/* a 40px square like the dock's buttons: no background until hovered, then the same grey */}
       <button
+        aria-label="Edit event"
         className={cn(
-          "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-2 py-1 text-sm text-black transition-[background-color,transform] duration-150 ease-out-strong hover:bg-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] disabled:opacity-50 motion-reduce:transition-none",
+          "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] text-black transition-[background-color,transform] duration-150 ease-out-strong hover:bg-light-gray focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] disabled:opacity-50 motion-reduce:transition-none",
           className
         )}
         disabled={!data}
         onClick={() => setOpen(true)}
+        title="Edit event"
         type="button"
       >
-        <CalendarEditIcon className="h-4 w-4" />
-        Edit event
+        <CalendarEditIcon className="h-3.5 w-3.5" />
       </button>
       {data && (
         <DialogContent

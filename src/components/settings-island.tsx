@@ -239,10 +239,13 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                   onClick={openAvailability}
                   type="button"
                 >
-                  Add availability
+                  {/* "Add" on phones too narrow for the full label next to Edit existing */}
+                  <span>
+                    Add<span className="hidden min-[370px]:inline"> availability</span>
+                  </span>
                 </Button>
                 {/* Without accounts, refreshing forgets who you are: this lets someone pick their name and edit
-                    what they saved. Grey like Best times and Copy link. Shorter label on narrow phones. */}
+                    what they saved. Grey like Best times and Copy link. */}
                 {hasParticipants && (
                   <Button
                     className={cn(
@@ -254,9 +257,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                     type="button"
                     variant="ghost"
                   >
-                    <span>
-                      Edit existing<span className="hidden sm:inline"> availability</span>
-                    </span>
+                    Edit existing
                   </Button>
                 )}
               </>

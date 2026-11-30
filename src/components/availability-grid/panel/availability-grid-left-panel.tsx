@@ -62,7 +62,7 @@ export default function AvailabilityGridLeftPanel() {
       {/* "Edit event" sits on the far right, in line with the title */}
       <div className="flex items-start justify-between gap-3">
         <h1 className="min-w-0 break-words text-xl font-medium [overflow-wrap:anywhere]">{eventName}</h1>
-        <EditEventButton className="-mr-2" />
+        <EditEventButton className="-my-1.5 -mr-3" />
       </div>
       <p className="mt-1 text-sm text-text-light">
         {formatEventDateRange(sortedEventDates, availabilityType === AvailabilityType.SPECIFIC_DATES)}

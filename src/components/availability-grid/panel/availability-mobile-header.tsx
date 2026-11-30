@@ -22,7 +22,7 @@ export default function AvailabilityMobileHeader() {
     <section aria-label="Event details" className="card h-auto overflow-hidden px-4 py-3 lg:hidden">
       <div className="flex items-start justify-between gap-3">
         <h1 className="min-w-0 break-words text-lg font-medium [overflow-wrap:anywhere]">{eventName}</h1>
-        <EditEventButton className="-mr-2" />
+        <EditEventButton className="-my-1.5 -mr-3" />
       </div>
       <p className="mt-1 text-xs text-text-light">
         {formatEventDateRange(sortedEventDates, availabilityType === AvailabilityType.SPECIFIC_DATES)}
