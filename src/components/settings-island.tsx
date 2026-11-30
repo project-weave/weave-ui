@@ -2,7 +2,6 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Link2, Pencil } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -180,7 +179,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
             {hasStarted ? (
               <div
                 aria-label="Availability mode"
-                className="relative flex h-10 shrink-0 items-stretch overflow-hidden rounded-[6px] bg-input"
+                className="relative flex h-10 shrink-0 items-stretch overflow-hidden rounded-[8px] bg-input"
                 role="group"
               >
                 {/* one pill slides between View and Edit, changing from red to yellow as it goes */}
@@ -191,7 +190,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                     x: modePillRect.left
                   }}
                   aria-hidden="true"
-                  className="absolute inset-y-0 left-0 rounded-[3px]"
+                  className="absolute inset-y-0 left-0 rounded-[5px]"
                   initial={false}
                   style={{ width: modePillRect.width }}
                   transition={{ duration: reduceMotion ? 0 : SLIDE_DURATION_S, ease: EASE_OUT }}
@@ -199,7 +198,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                 <Button
                   aria-pressed={!editing}
                   className={cn(
-                    "relative h-10 gap-1.5 rounded-[3px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
+                    "relative h-10 gap-1.5 rounded-[5px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
                     PRESSABLE,
                     !editing && "hover:bg-transparent"
                   )}
@@ -209,13 +208,13 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                   type="button"
                   variant="ghost"
                 >
-                  <Image alt="" height={15} src="/icons/weave/eye.svg" width={15} />
+                  <EyeIcon />
                   <span className="hidden xs:inline">View</span>
                 </Button>
                 <Button
                   aria-pressed={editing}
                   className={cn(
-                    "relative h-10 gap-1.5 rounded-[3px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
+                    "relative h-10 gap-1.5 rounded-[5px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
                     PRESSABLE,
                     editing && "hover:bg-transparent"
                   )}
@@ -231,7 +230,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
               </div>
             ) : (
               <Button
-                className={cn("h-10 shrink-0 rounded-[6px] px-4 text-sm", PRESSABLE)}
+                className={cn("h-10 shrink-0 rounded-[8px] px-4 text-sm", PRESSABLE)}
                 disabled={isSaving}
                 onClick={openAvailability}
                 type="button"
@@ -243,7 +242,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
             {editing ? (
               <Button
                 className={cn(
-                  "h-10 shrink-0 rounded-[6px] bg-success px-3 text-sm text-black hover:bg-success/70",
+                  "h-10 shrink-0 rounded-[8px] bg-success px-3 text-sm text-black hover:bg-success/70",
                   PRESSABLE
                 )}
                 disabled={isSaving}
@@ -261,7 +260,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
               <Button
                 aria-label={copied ? "Link copied" : "Copy event link"}
                 className={cn(
-                  "h-10 w-10 shrink-0 rounded-[6px] p-0 hover:bg-light-gray",
+                  "h-10 w-10 shrink-0 rounded-[8px] p-0 hover:bg-light-gray",
                   PRESSABLE,
                   copied && "bg-success hover:bg-success"
                 )}
@@ -346,5 +345,28 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
         trigger={null}
       />
     </>
+  );
+}
+
+// The View eye (same drawing as public/icons/weave/eye.svg), drawn in the button's text colour so it matches the
+// label, including when the button is disabled
+function EyeIcon() {
+  return (
+    <svg aria-hidden="true" className="h-[15px] w-[15px] shrink-0" fill="none" viewBox="0 0 15 15">
+      <path
+        d="M1.875 8.125C4.125 3.125 10.875 3.125 13.125 8.125"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+      />
+      <path
+        d="M5.625 8.75C5.625 9.78553 6.46447 10.625 7.5 10.625C8.53553 10.625 9.375 9.78553 9.375 8.75C9.375 7.71447 8.53553 6.875 7.5 6.875C6.46447 6.875 5.625 7.71447 5.625 8.75Z"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+      />
+    </svg>
   );
 }

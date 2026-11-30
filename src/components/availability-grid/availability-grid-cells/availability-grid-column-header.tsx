@@ -53,7 +53,7 @@ export default function AvailabilityGridColumnHeader({
   // the date ("Dec 14") or day ("Sun") above each column: same size, colour and behaviour for both kinds of event.
   // A grey chip you can click to fill the whole column while editing, plain text while viewing.
   const dateChipClassName = cn(
-    "text-text-primary flex h-6 items-center justify-center whitespace-nowrap rounded-[6px] border-[1px] border-none bg-input px-2 text-sm font-normal transition-all hover:opacity-80",
+    "text-text-primary flex h-6 items-center justify-center whitespace-nowrap rounded-[8px] border-[1px] border-none bg-input px-2 text-sm font-normal transition-all hover:opacity-80",
     {
       "bg-primary-purple text-white hover:bg-primary-hover": isAllTimeSlotForDateSelected,
       "text-text-primary cursor-default bg-transparent hover:bg-transparent": isViewMode(mode)

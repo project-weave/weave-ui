@@ -29,7 +29,7 @@ export default function AvailabilityMobileHeader() {
           aria-controls={detailsId}
           aria-expanded={expanded}
           aria-label={expanded ? "Hide participants" : "Show participants"}
-          className="-mr-1 rounded-[6px] p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="-mr-1 rounded-[8px] p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => setExpanded(!expanded)}
           title={expanded ? "Hide participants" : "Show participants"}
           type="button"

@@ -33,6 +33,9 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 // Shared modal size: narrower than the page content on phones, compact (24rem) on larger screens
 export const MODAL_SIZE = "w-[calc(100vw-5rem)] max-w-[24rem]";
 
+// Modals just appear and disappear, with no movement: tailwindcss-animate's animate-in sets its own transform,
+// which replaces the translate that centres the modal, so even a plain fade made it slide in from the
+// bottom right. Only the overlay behind it fades.
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   { overlayClassName?: string; showCloseButton?: boolean } & React.ComponentPropsWithoutRef<
@@ -43,7 +46,7 @@ const DialogContent = React.forwardRef<
     <DialogOverlay className={overlayClassName} />
     <DialogPrimitive.Content
       className={cn(
-        "fixed left-[50%] top-[35%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 rounded-xl border bg-white px-6 py-5 shadow-lg duration-200 ease-out-strong data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 md:top-[50%]",
+        "fixed left-[50%] top-[35%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 rounded-xl border bg-white px-6 py-5 shadow-lg md:top-[50%]",
         className
       )}
       ref={ref}
@@ -51,7 +54,7 @@ const DialogContent = React.forwardRef<
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close className="absolute right-[1.6rem] top-[1.4rem] rounded-[6px] opacity-70 ring-offset-background transition-opacity data-[state=open]:bg-accent data-[state=open]:text-muted-foreground hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
+        <DialogPrimitive.Close className="absolute right-[1.6rem] top-[1.4rem] rounded-[8px] opacity-70 ring-offset-background transition-opacity data-[state=open]:bg-accent data-[state=open]:text-muted-foreground hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>

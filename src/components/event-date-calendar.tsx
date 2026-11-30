@@ -165,7 +165,7 @@ const EventDateCalendar = ({
       className={cn(
         "select-none scroll-m-24",
         // the large calendar has the same padding on every side
-        isLarge ? "card h-full w-full bg-white p-7" : "h-fit rounded-[6px] bg-field"
+        isLarge ? "card h-full w-full bg-white p-7" : "h-fit rounded-[8px] bg-field"
       )}
       onContextMenu={handleMouseUp}
       onMouseLeave={handleMouseUp}
@@ -175,8 +175,8 @@ const EventDateCalendar = ({
       <div
         className={cn(
           "w-full [--u:1rem]",
-          // day corners: 3px in the mini calendar (it sits in a 6px box), 6px in the big calendar card
-          isLarge ? "[--day-r:6px]" : "[--day-r:3px]",
+          // day corners: 5px in the mini calendar (it sits in an 8px box), 8px in the big calendar card
+          isLarge ? "[--day-r:8px]" : "[--day-r:5px]",
           !isLarge && "px-[calc(var(--u)*1.25)] pb-[calc(var(--u)*1.25)] pt-[calc(var(--u)*0.75)]"
         )}
       >
@@ -265,10 +265,10 @@ export default EventDateCalendar;
 
 // month arrows scale with the calendar too
 const NAV_ARROW_SIZE =
-  "h-[calc(var(--u)*2.5)] w-[calc(var(--u)*2.5)] rounded-[6px] [&_svg]:h-[var(--u)] [&_svg]:w-[var(--u)]";
-// the mini calendar's arrows are smaller (28px, 3px corners, like its days) so they don't crowd the month title
+  "h-[calc(var(--u)*2.5)] w-[calc(var(--u)*2.5)] rounded-[8px] [&_svg]:h-[var(--u)] [&_svg]:w-[var(--u)]";
+// the mini calendar's arrows are smaller (28px, 5px corners, like its days) so they don't crowd the month title
 const MINI_NAV_ARROW_SIZE =
-  "h-[calc(var(--u)*1.75)] w-[calc(var(--u)*1.75)] rounded-[3px] [&_svg]:h-[calc(var(--u)*0.875)] [&_svg]:w-[calc(var(--u)*0.875)]";
+  "h-[calc(var(--u)*1.75)] w-[calc(var(--u)*1.75)] rounded-[5px] [&_svg]:h-[calc(var(--u)*0.875)] [&_svg]:w-[calc(var(--u)*0.875)]";
 
 function DateButton({
   day,

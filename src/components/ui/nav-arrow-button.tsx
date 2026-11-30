@@ -19,7 +19,7 @@ export default function NavArrowButton({ className, direction, label, ...props }
     <Button
       aria-label={label}
       className={cn(
-        "h-10 w-10 shrink-0 rounded-[6px] p-0 transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.97] disabled:bg-transparent disabled:text-dark-gray",
+        "h-10 w-10 shrink-0 rounded-[8px] p-0 transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.97] disabled:bg-transparent disabled:text-dark-gray",
         className
       )}
       title={label}
