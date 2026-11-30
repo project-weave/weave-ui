@@ -450,7 +450,7 @@ export default function NewEventForm() {
       {/* same layout as the event page: side padding outside an 82rem-wide grid with a 20rem (22rem on xl)
           left column beside the calendar, 20px apart */}
       <div className="w-full px-6 sm:px-8 lg:px-5">
-        <div className="mx-auto grid w-full max-w-[82rem] select-none grid-cols-1 max-lg:max-w-[var(--stacked-max-width)] gap-5 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
+        <div className="mx-auto grid w-full max-w-[82rem] select-none grid-cols-1 gap-5 max-lg:max-w-[var(--stacked-max-width)] lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
           <FormProvider {...form}>
             <form
               autoComplete="off"

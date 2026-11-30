@@ -73,7 +73,7 @@ export default function Event() {
 
   if (isPending || (data && loadedEventId !== data.event.id)) {
     return (
-      <div className="mx-auto mb-10 mt-9 grid h-fit w-full max-w-[82rem] grid-cols-1 max-lg:max-w-[var(--stacked-max-width)] gap-5 px-3 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="mx-auto mb-10 mt-9 grid h-fit w-full max-w-[82rem] grid-cols-1 gap-5 px-3 max-lg:max-w-[var(--stacked-max-width)] lg:grid-cols-[20rem_minmax(0,1fr)]">
         <div className="hidden h-[85vh] max-h-[50rem] min-h-[28rem] min-w-0 lg:block">
           <Skeleton className="h-full w-full rounded-xl bg-primary-light/30" />
         </div>
@@ -128,7 +128,7 @@ export default function Event() {
     // (swipe on the margins outside the card) so dragging on the cells only ever selects times. The
     // control bar floats over the bottom; the bottom padding lets the last rows scroll clear of it.
     <div className="flex min-w-0 flex-col px-6 pb-[calc(1rem+54px+1.5rem+env(safe-area-inset-bottom))] sm:px-8 sm:pb-[calc(1.5rem+54px+1.5rem+env(safe-area-inset-bottom))] lg:h-[calc(100dvh-3.75rem)] lg:min-h-[38rem] lg:px-5 lg:pb-6">
-      <div className="mx-auto mt-9 flex min-h-0 w-full max-w-[82rem] flex-1 max-lg:max-w-[var(--stacked-max-width)] flex-col gap-3 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-5 xl:grid-cols-[22rem_minmax(0,1fr)]">
+      <div className="mx-auto mt-9 flex min-h-0 w-full max-w-[82rem] flex-1 flex-col gap-3 max-lg:max-w-[var(--stacked-max-width)] lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-5 xl:grid-cols-[22rem_minmax(0,1fr)]">
         <MediaQueryLG>
           <div className="hidden h-full min-h-0 min-w-0 lg:block">
             <AvailabilityGridLeftPanel />
