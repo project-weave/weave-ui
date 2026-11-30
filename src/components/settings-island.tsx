@@ -23,6 +23,7 @@ import { EASE_OUT, SLIDE_DURATION_S } from "@/utils/motion";
 
 import BestTimesAvailableSwitch from "./availability-grid/best-times-available-switch";
 import EditAvailabilityDialog from "./availability-grid/dialog/edit-availability-dialog";
+import EditExistingAvailabilityDialog from "./availability-grid/dialog/edit-existing-availability-dialog";
 
 // true when the slots picked in edit mode differ from what the user last saved
 function hasUnsavedChanges() {
@@ -71,6 +72,8 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
   // afterwards the control becomes a toggle between viewing and editing.
   const hasStarted = editing || hasSavedAvailability;
 
+  const hasParticipants = useAvailabilityGridStore((state) => state.eventData.allParticipants.length > 0);
+  const [editExistingOpen, setEditExistingOpen] = useState(false);
   const [unsavedPromptOpen, setUnsavedPromptOpen] = useState(false);
   const [unseenDatesPromptOpen, setUnseenDatesPromptOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -229,14 +232,34 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                 </Button>
               </div>
             ) : (
-              <Button
-                className={cn("h-10 shrink-0 rounded-[8px] px-4 text-sm", PRESSABLE)}
-                disabled={isSaving}
-                onClick={openAvailability}
-                type="button"
-              >
-                Add availability
-              </Button>
+              <>
+                <Button
+                  className={cn("h-10 shrink-0 rounded-[8px] px-3 text-sm min-[400px]:px-4", PRESSABLE)}
+                  disabled={isSaving}
+                  onClick={openAvailability}
+                  type="button"
+                >
+                  Add availability
+                </Button>
+                {/* Without accounts, refreshing forgets who you are: this lets someone pick their name and edit
+                    what they saved. Grey like Best times and Copy link. Shorter label on narrow phones. */}
+                {hasParticipants && (
+                  <Button
+                    className={cn(
+                      "h-10 shrink-0 rounded-[8px] px-3 text-sm text-black hover:bg-light-gray min-[400px]:px-4",
+                      PRESSABLE
+                    )}
+                    disabled={isSaving}
+                    onClick={() => setEditExistingOpen(true)}
+                    type="button"
+                    variant="ghost"
+                  >
+                    <span>
+                      Edit existing<span className="hidden sm:inline"> availability</span>
+                    </span>
+                  </Button>
+                )}
+              </>
             )}
 
             {editing ? (
@@ -336,6 +359,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <EditExistingAvailabilityDialog onOpenChange={setEditExistingOpen} open={editExistingOpen} />
       <EditAvailabilityDialog
         allowModeSelection={false}
         initialViewMode="add-new"

@@ -4,6 +4,7 @@ import { useCallback, useRef } from "react";
 // eslint-disable-next-line prettier/prettier
 import { useShallow } from "zustand/react/shallow";
 
+import EditEventButton from "@/components/edit-event-dialog";
 import { MONTH_FORMAT } from "@/components/event-date-calendar";
 import EventDateCalendar from "@/components/no-ssr-event-date-calendar";
 import useAvailabilityGridStore from "@/store/availabilityGridStore";
@@ -58,7 +59,11 @@ export default function AvailabilityGridLeftPanel() {
 
   return (
     <aside aria-label="Event details" className="card flex h-full flex-col px-6 pb-6">
-      <h1 className="break-words text-xl font-medium [overflow-wrap:anywhere]">{eventName}</h1>
+      {/* "Edit event" sits on the far right, in line with the title */}
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="min-w-0 break-words text-xl font-medium [overflow-wrap:anywhere]">{eventName}</h1>
+        <EditEventButton className="-mr-2" />
+      </div>
       <p className="mt-1 text-sm text-text-light">
         {formatEventDateRange(sortedEventDates, availabilityType === AvailabilityType.SPECIFIC_DATES)}
       </p>
