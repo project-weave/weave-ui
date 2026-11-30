@@ -174,7 +174,9 @@ export default function AvailabilityGrid() {
   // the same 16px (24px from sm up) gutter as the header row above the grid, on both sides. The left one is
   // part of the pinned time column, so the "+" never touches the card edge, even while scrolling sideways.
   const gridGutter = screenSize >= ScreenSize.SM ? 24 : 16;
-  const timeZoneAddSlot = gridGutter + (displayTimeZoneCount < MAX_DISPLAY_TIME_ZONES ? 24 : 6);
+  // phones have no "+" column: adding a time zone is in each time zone's menu there
+  const hasAddColumn = screenSize >= ScreenSize.SM && displayTimeZoneCount < MAX_DISPLAY_TIME_ZONES;
+  const timeZoneAddSlot = gridGutter + (hasAddColumn ? 24 : 6);
   const rowHeaderWidth = timeZoneAddSlot + Math.max(1, displayTimeZoneCount) * timeZoneColumnWidth;
   const trailingSpace = gridGutter;
 
@@ -288,8 +290,9 @@ export default function AvailabilityGrid() {
           mode === AvailabilityGridMode.EDIT && "opacity-100"
         )}
       />
-      <div className="shrink-0 px-4 pb-2 pt-3 sm:px-6 lg:pt-4">
-        <AvailabilityGridHeader />
+      {/* touch-none: on phones the page doesn't scroll from inside the card, only from outside it */}
+      <div className="shrink-0 touch-none px-4 pb-2 pt-3 sm:px-6 lg:pt-4">
+        <AvailabilityGridHeader scrollerRef={scrollerRef} />
       </div>
 
       {/* The card itself never moves: the dates scroll sideways and the times scroll up and down inside it */}
@@ -306,7 +309,8 @@ export default function AvailabilityGrid() {
             style={{ paddingLeft: leadingSpace, paddingRight: trailingSpace }}
           >
             <div
-              className="sticky top-0 z-20 grid shrink-0 bg-white"
+              // the row of dates is the only place a sideways swipe scrolls through them
+              className="sticky top-0 z-20 grid shrink-0 touch-pan-x bg-white"
               style={{ gridTemplateColumns, height: columnHeaderHeight }}
             >
               {gridNodes.map((columnNodes, colIndex) => (
@@ -326,7 +330,8 @@ export default function AvailabilityGrid() {
               ))}
             </div>
             <div
-              className="grid flex-1 pb-2"
+              // phones: no scrolling at all from inside the rows (big touch screens scroll the times in the card)
+              className="grid flex-1 pb-2 max-lg:touch-none"
               id="availability-grid-dates"
               onContextMenu={() => setHoveredTimeSlot(null)}
               onMouseLeave={() => setHoveredTimeSlot(null)}

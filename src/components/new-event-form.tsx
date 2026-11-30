@@ -309,46 +309,54 @@ export default function NewEventForm() {
     </>
   );
 
-  const dateSelector =
-    availabilityType.toString() === AvailabilityType.SPECIFIC_DATES.toString() ? (
-      <FormField
-        control={form.control}
-        name="specificDates"
-        render={({ fieldState: { invalid } }) => (
-          <FormItem>
-            <EventDateCalendar
-              currentMonthOverride={currentCalendarMonth}
-              error={invalid}
-              forwardedRef={specificDatesPickerRef}
-              id="create-event-calendar-sm"
-              isViewMode={false}
-              key="create-event-calendar-sm"
-              selectedDates={selectedDates}
-              setCurrentMonthOverride={setCurrentCalendarMonth}
-              setSelectedDates={setSelectedDates}
-              size="small"
-            />
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-    ) : (
-      <FormField
-        control={form.control}
-        name="daysOfTheWeek"
-        render={({ fieldState: { invalid } }) => (
-          <FormItem>
-            <DaysOfWeekPicker
-              error={invalid}
-              ref={daysOfWeekPickerRef}
-              selectedDaysOfWeek={selectedDaysOfWeek}
-              setSelectedDaysOfWeek={setSelectedDaysOfWeek}
-            />
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-    );
+  const isSpecificDates = availabilityType.toString() === AvailabilityType.SPECIFIC_DATES.toString();
+  // Both pickers are always rendered in the same spot, the unused one invisible, so the space is always as tall
+  // as the taller of the two: switching between them doesn't change the form's height or move anything.
+  const dateSelector = (
+    <div className="grid [&>*]:col-start-1 [&>*]:row-start-1">
+      <div aria-hidden={!isSpecificDates} className={cn("flex flex-col", !isSpecificDates && "invisible")}>
+        <FormField
+          control={form.control}
+          name="specificDates"
+          render={({ fieldState: { invalid } }) => (
+            <FormItem>
+              <EventDateCalendar
+                currentMonthOverride={currentCalendarMonth}
+                error={invalid}
+                forwardedRef={specificDatesPickerRef}
+                id="create-event-calendar-sm"
+                isViewMode={false}
+                key="create-event-calendar-sm"
+                selectedDates={selectedDates}
+                setCurrentMonthOverride={setCurrentCalendarMonth}
+                setSelectedDates={setSelectedDates}
+                size="small"
+              />
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
+      <div aria-hidden={isSpecificDates} className={cn("flex flex-col", isSpecificDates && "invisible")}>
+        <FormField
+          control={form.control}
+          name="daysOfTheWeek"
+          render={({ fieldState: { invalid } }) => (
+            <FormItem className="flex flex-1 flex-col">
+              <DaysOfWeekPicker
+                className="h-auto min-h-[15rem] flex-1 sm:h-auto"
+                error={invalid}
+                ref={daysOfWeekPickerRef}
+                selectedDaysOfWeek={selectedDaysOfWeek}
+                setSelectedDaysOfWeek={setSelectedDaysOfWeek}
+              />
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
+    </div>
+  );
 
   const largeDateSelector =
     availabilityType.toString() === AvailabilityType.SPECIFIC_DATES.toString() ? (

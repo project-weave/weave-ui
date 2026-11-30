@@ -105,7 +105,7 @@ export default function TimeZoneList({ disabledTimeZones = [], eventTimeZone, on
     return (
       <CommandItem
         className={cn(
-          "mr-2 flex cursor-pointer items-center gap-2 rounded-[6px] px-2 py-1.5 text-sm",
+          "mr-2 flex cursor-pointer items-center gap-2 rounded-[3px] px-2 py-1.5 text-sm",
           isSelected
             ? "bg-primary text-white aria-selected:bg-primary aria-selected:text-white"
             : "aria-selected:bg-light-gray/60 hover:bg-light-gray/60",
@@ -131,7 +131,7 @@ export default function TimeZoneList({ disabledTimeZones = [], eventTimeZone, on
         {option.value === eventTimeZone && (
           <span
             className={cn(
-              "shrink-0 rounded px-1.5 py-0.5 text-2xs",
+              "shrink-0 rounded-[3px] px-1.5 py-0.5 text-2xs",
               isSelected ? "bg-white/20 text-white" : "bg-input text-text-light"
             )}
           >
@@ -160,7 +160,9 @@ export default function TimeZoneList({ disabledTimeZones = [], eventTimeZone, on
         value={search}
       />
       <div className="grid-scrollbar max-h-[min(18rem,45dvh)] overflow-y-auto py-1" ref={listRef}>
-        <CommandEmpty className="m-2 rounded-[6px] bg-input py-1.5 text-center text-xs">No time zones found</CommandEmpty>
+        <CommandEmpty className="m-2 rounded-[3px] bg-input py-1.5 text-center text-xs">
+          No time zones found
+        </CommandEmpty>
         {showRecent && (
           <CommandGroup heading="Recent">{recentOptions.map((option) => renderOption(option, "recent"))}</CommandGroup>
         )}

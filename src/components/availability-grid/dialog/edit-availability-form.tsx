@@ -111,7 +111,7 @@ export default function EditAvailabilityForm({
               <button
                 aria-pressed={field.value === userName}
                 className={cn(
-                  "inline-flex min-h-[2.5rem] w-full min-w-0 items-center gap-1.5 rounded-lg border border-transparent bg-input px-2 py-2 font-normal outline-none duration-100 focus-visible:ring-2 focus-visible:ring-ring",
+                  "inline-flex min-h-[2.5rem] w-full min-w-0 items-center gap-1.5 rounded-[6px] border border-transparent bg-input px-2 py-2 font-normal outline-none duration-100 focus-visible:ring-2 focus-visible:ring-ring",
                   {
                     "border-black": userName === field.value
                   }

@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/use-toast";
 const LINK =
   "rounded-none text-[13px] text-text-light transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const MENU_ITEM =
-  "w-full rounded-[6px] px-3 py-2.5 text-left text-sm text-black transition-colors hover:bg-light-gray/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "w-full rounded-[3px] px-3 py-2.5 text-left text-sm text-black transition-colors hover:bg-light-gray/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Top bar on every page: the Weave logo and wordmark, two info links and Log in (not built yet: they say
@@ -49,7 +49,7 @@ export default function NavBar() {
           <div className="flex items-center gap-6">
             <Link
               aria-label="Weave home"
-              className="flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               href="/"
             >
               {/* the purple mark with the wordmark, the mark exactly as tall as the W. Nudged up 1px so its middle lines up
@@ -84,7 +84,7 @@ export default function NavBar() {
             <PopoverTrigger asChild>
               <button
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
-                className="-mr-2 flex h-9 w-9 items-center justify-center rounded-md text-black transition-colors hover:bg-light-gray/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
+                className="-mr-2 flex h-9 w-9 items-center justify-center rounded-[6px] text-black transition-colors hover:bg-light-gray/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
                 type="button"
               >
                 {menuOpen ? (
@@ -96,7 +96,7 @@ export default function NavBar() {
             </PopoverTrigger>
             <PopoverContent
               align="end"
-              className="flex w-[calc(100vw-3rem)] flex-col items-stretch gap-0.5 rounded-xl bg-white p-1.5 sm:hidden"
+              className="flex w-[calc(100vw-3rem)] flex-col items-stretch gap-0.5 rounded-[6px] bg-white p-1.5 sm:hidden"
               sideOffset={6}
             >
               <button className={MENU_ITEM} onClick={comingSoon} type="button">

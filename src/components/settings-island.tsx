@@ -191,7 +191,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                     x: modePillRect.left
                   }}
                   aria-hidden="true"
-                  className="absolute inset-y-0 left-0 rounded-[6px]"
+                  className="absolute inset-y-0 left-0 rounded-[3px]"
                   initial={false}
                   style={{ width: modePillRect.width }}
                   transition={{ duration: reduceMotion ? 0 : SLIDE_DURATION_S, ease: EASE_OUT }}
@@ -199,7 +199,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                 <Button
                   aria-pressed={!editing}
                   className={cn(
-                    "relative h-10 gap-1.5 rounded-[6px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
+                    "relative h-10 gap-1.5 rounded-[3px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
                     PRESSABLE,
                     !editing && "hover:bg-transparent"
                   )}
@@ -215,7 +215,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                 <Button
                   aria-pressed={editing}
                   className={cn(
-                    "relative h-10 gap-1.5 rounded-[6px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
+                    "relative h-10 gap-1.5 rounded-[3px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
                     PRESSABLE,
                     editing && "hover:bg-transparent"
                   )}

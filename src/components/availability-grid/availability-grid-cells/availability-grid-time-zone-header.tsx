@@ -15,6 +15,7 @@ const LIST_POPOVER = "w-[min(26rem,calc(100vw-2rem))] bg-background p-0";
 /**
  * The grid's top-left corner: a "+" to add a time zone to compare (up to three), then one label per
  * time zone, each sitting right above its column of times. The primary zone is the one next to the grid.
+ * Phones have no "+" column (it costs too much width there): each label's menu offers "Add time zone" instead.
  */
 export default function AvailabilityGridTimeZoneHeader() {
   const zones = useAvailabilityGridStore(useShallow(getDisplayTimeZones));
@@ -26,13 +27,13 @@ export default function AvailabilityGridTimeZoneHeader() {
   return (
     <div className="flex h-full w-full items-end bg-white pb-2">
       {/* starts after the grid's gutter so the "+" lines up with the header row and never touches the edge */}
-      <div className="flex w-[var(--time-zone-add-slot)] shrink-0 justify-start pl-[var(--grid-gutter)]">
+      <div className="flex w-[var(--time-zone-add-slot)] shrink-0 justify-start pl-[var(--grid-gutter)] max-sm:invisible">
         {canAdd && (
           <Popover onOpenChange={setAddOpen} open={addOpen}>
             <PopoverTrigger asChild>
               <button
                 aria-label="Add a time zone to compare"
-                className="flex h-6 w-5 items-center justify-center rounded-xl text-dark-gray transition-[background-color,color,transform] duration-150 hover:bg-input hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
+                className="flex h-6 w-5 items-center justify-center rounded-[6px] text-dark-gray transition-[background-color,color,transform] duration-150 hover:bg-input hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
                 title="Add a time zone"
                 type="button"
               >
@@ -53,25 +54,32 @@ export default function AvailabilityGridTimeZoneHeader() {
         )}
       </div>
       {zones.map((timeZone, index) => (
-        <TimeZoneLabel isPrimary={index === zones.length - 1} key={timeZone} timeZone={timeZone} zones={zones} />
+        <TimeZoneLabel
+          canAdd={canAdd}
+          isPrimary={index === zones.length - 1}
+          key={timeZone}
+          timeZone={timeZone}
+          zones={zones}
+        />
       ))}
     </div>
   );
 }
 
 type TimeZoneLabelProps = {
+  canAdd: boolean;
   isPrimary: boolean;
   timeZone: string;
   zones: string[];
 };
 
-function TimeZoneLabel({ isPrimary, timeZone, zones }: TimeZoneLabelProps) {
+function TimeZoneLabel({ canAdd, isPrimary, timeZone, zones }: TimeZoneLabelProps) {
   const eventTimeZone = useAvailabilityGridStore((state) => state.eventData.timeZone);
-  const [makeTimeZonePrimary, removeTimeZone, replaceTimeZone] = useAvailabilityGridStore(
-    useShallow((state) => [state.makeTimeZonePrimary, state.removeTimeZone, state.replaceTimeZone])
+  const [addTimeZone, makeTimeZonePrimary, removeTimeZone, replaceTimeZone] = useAvailabilityGridStore(
+    useShallow((state) => [state.addTimeZone, state.makeTimeZonePrimary, state.removeTimeZone, state.replaceTimeZone])
   );
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState<"change" | "menu">("menu");
+  const [view, setView] = useState<"add" | "change" | "menu">("menu");
   const option = getTimeZoneOption(timeZone);
 
   function onOpenChange(nextOpen: boolean) {
@@ -85,7 +93,7 @@ function TimeZoneLabel({ isPrimary, timeZone, zones }: TimeZoneLabelProps) {
         <button
           aria-label={`${isPrimary ? "Primary" : "Extra"} time zone: ${option.name}, ${option.city}. Change or remove it.`}
           className={cn(
-            "flex w-[var(--time-zone-column-width)] shrink-0 justify-end rounded-xl py-1 pr-1.5 text-2xs transition-[background-color,color] duration-150 hover:bg-input hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "flex w-[var(--time-zone-column-width)] shrink-0 justify-end rounded-[6px] py-1 pr-1.5 text-2xs transition-[background-color,color] duration-150 hover:bg-input hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             isPrimary ? "font-medium text-black" : "text-dark-gray",
             open && "bg-input text-black"
           )}
@@ -95,8 +103,17 @@ function TimeZoneLabel({ isPrimary, timeZone, zones }: TimeZoneLabelProps) {
           <span className="truncate">{option.abbreviation}</span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className={view === "change" ? LIST_POPOVER : "w-64 bg-background p-1"}>
-        {view === "change" ? (
+      <PopoverContent align="start" className={view === "menu" ? "w-64 bg-background p-1" : LIST_POPOVER}>
+        {view === "add" ? (
+          <TimeZoneList
+            disabledTimeZones={zones}
+            eventTimeZone={eventTimeZone}
+            onSelect={(newTimeZone) => {
+              addTimeZone(newTimeZone);
+              setOpen(false);
+            }}
+          />
+        ) : view === "change" ? (
           <TimeZoneList
             disabledTimeZones={zones.filter((zone) => zone !== timeZone)}
             eventTimeZone={eventTimeZone}
@@ -117,6 +134,15 @@ function TimeZoneLabel({ isPrimary, timeZone, zones }: TimeZoneLabelProps) {
               label="Change time zone"
               onClick={() => setView("change")}
             />
+            {/* phones only: they don't have the "+" column */}
+            {canAdd && (
+              <MenuItem
+                className="sm:hidden"
+                icon={<Plus aria-hidden="true" className="h-4 w-4" />}
+                label="Add time zone"
+                onClick={() => setView("add")}
+              />
+            )}
             {!isPrimary && (
               <MenuItem
                 icon={<ArrowRight aria-hidden="true" className="h-4 w-4" />}
@@ -149,6 +175,7 @@ function TimeZoneLabel({ isPrimary, timeZone, zones }: TimeZoneLabelProps) {
 }
 
 type MenuItemProps = {
+  className?: string;
   destructive?: boolean;
   hint?: string;
   icon: ReactNode;
@@ -156,12 +183,13 @@ type MenuItemProps = {
   onClick: () => void;
 };
 
-function MenuItem({ destructive, hint, icon, label, onClick }: MenuItemProps) {
+function MenuItem({ className, destructive, hint, icon, label, onClick }: MenuItemProps) {
   return (
     <button
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-[6px] px-2 py-2 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        destructive ? "text-red-500 hover:bg-red-50" : "hover:bg-light-gray/60"
+        "flex w-full items-center gap-2.5 rounded-[3px] px-2 py-2 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        destructive ? "text-red-500 hover:bg-red-50" : "hover:bg-light-gray/60",
+        className
       )}
       onClick={onClick}
       type="button"

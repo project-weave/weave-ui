@@ -148,7 +148,7 @@ export default function Combobox<T extends ComboboxOption>({
             aria-label={ariaLabel}
             autoComplete="off"
             className={cn(
-              "h-10 w-full min-w-0 rounded-xl bg-field px-4 text-base text-black outline-none placeholder:text-text-light sm:text-sm",
+              "h-10 w-full min-w-0 rounded-[6px] bg-field px-4 text-base text-black outline-none placeholder:text-text-light sm:text-sm",
               error && "ring-2 ring-red/60",
               showChevron && "pr-10",
               className
@@ -184,7 +184,7 @@ export default function Combobox<T extends ComboboxOption>({
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
           align="start"
-          className="z-50 w-[var(--radix-popover-trigger-width)] origin-[var(--radix-popover-content-transform-origin)] rounded-xl border bg-white p-1 shadow-md outline-none duration-150 ease-out-strong data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+          className="z-50 w-[var(--radix-popover-trigger-width)] origin-[var(--radix-popover-content-transform-origin)] rounded-[6px] border bg-white p-1 shadow-md outline-none duration-150 ease-out-strong data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
           onInteractOutside={(e) => {
             // clicking back into the field keeps the list open
             if (e.target === inputRef.current) e.preventDefault();
@@ -200,7 +200,7 @@ export default function Combobox<T extends ComboboxOption>({
             role="listbox"
           >
             {options.length === 0 && (
-              <p className="m-1 rounded-[6px] bg-field py-1.5 text-center text-xs text-text-light">{emptyMessage}</p>
+              <p className="m-1 rounded-[3px] bg-field py-1.5 text-center text-xs text-text-light">{emptyMessage}</p>
             )}
             {options.map((option, index) => {
               const heading = query === null && option.group !== lastGroup ? option.group : undefined;
@@ -222,7 +222,7 @@ export default function Combobox<T extends ComboboxOption>({
                   <div
                     aria-selected={isSelected}
                     className={cn(
-                      "mr-1 flex cursor-pointer items-center rounded-[6px] px-2 py-1.5 text-sm",
+                      "mr-1 flex cursor-pointer items-center rounded-[3px] px-2 py-1.5 text-sm",
                       isSelected ? "bg-primary text-white" : isHighlighted && "bg-light-gray/60"
                     )}
                     data-index={index}

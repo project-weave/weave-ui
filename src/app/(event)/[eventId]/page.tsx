@@ -75,10 +75,10 @@ export default function Event() {
     return (
       <div className="mx-auto mb-10 mt-9 grid h-fit w-full max-w-[82rem] grid-cols-1 gap-5 px-3 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <div className="hidden h-[85vh] max-h-[50rem] min-h-[28rem] min-w-0 lg:block">
-          <Skeleton className="h-full w-full rounded-md bg-primary-light/30" />
+          <Skeleton className="h-full w-full rounded-xl bg-primary-light/30" />
         </div>
         <div className="h-[85vh] min-w-0">
-          <Skeleton className="h-full w-full rounded-md bg-primary-light/30" />
+          <Skeleton className="h-full w-full rounded-xl bg-primary-light/30" />
         </div>
       </div>
     );

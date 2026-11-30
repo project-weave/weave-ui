@@ -9,6 +9,7 @@ import { cn } from "@/utils/cn";
 import { isLeftClick } from "@/utils/mouseEvent";
 
 type DaysOfWeekPickerProps = {
+  className?: string;
   error?: boolean;
   selectedDaysOfWeek: Set<EventDate>;
   setSelectedDaysOfWeek: Dispatch<SetStateAction<Set<EventDate>>>;
@@ -16,16 +17,20 @@ type DaysOfWeekPickerProps = {
 };
 
 const DaysOfWeekPicker = forwardRef<HTMLDivElement, DaysOfWeekPickerProps>(
-  ({ error, selectedDaysOfWeek, setSelectedDaysOfWeek, size }, ref) => {
+  ({ className, error, selectedDaysOfWeek, setSelectedDaysOfWeek, size }, ref) => {
     const { onMouseDragEnd, onMouseDragMove, onMouseDragStart, onTouchDragEnd, onTouchDragMove, onTouchDragStart } =
       useDragSelect<EventDate>(selectedDaysOfWeek, setSelectedDaysOfWeek);
 
     return (
       <div
-        className={cn("flex h-[15rem] scroll-m-24 flex-col rounded-xl bg-input px-5 pb-5 pt-4 sm:h-[16.5rem]", {
-          "border-red-500": error,
-          "card w-full bg-white px-8 pb-8 pt-10 sm:h-full": size === "large"
-        })}
+        className={cn(
+          "flex h-[15rem] scroll-m-24 flex-col rounded-[6px] bg-input px-5 pb-5 pt-4 sm:h-[16.5rem]",
+          {
+            "border-red-500": error,
+            "card w-full rounded-xl bg-white px-8 pb-8 pt-10 sm:h-full": size === "large"
+          },
+          className
+        )}
         onContextMenu={onMouseDragEnd}
         onMouseLeave={onMouseDragEnd}
         onMouseUp={onMouseDragEnd}
@@ -111,9 +116,9 @@ function DayOfWeekButton({
         <Button
           aria-label={format(parseISO(date), "EEEE")}
           aria-pressed={selected}
-          className={cn("h-full w-full min-w-0 touch-none rounded-sm bg-primary px-0", {
+          className={cn("h-full w-full min-w-0 touch-none rounded-[3px] bg-primary px-0", {
             "bg-[#E7E7E7] hover:scale-[1.02]": !selected,
-            "text-md mx-2 w-[5rem] rounded-xl sm:w-[5rem]": size === "large"
+            "text-md mx-2 w-[5rem] rounded-[6px] sm:w-[5rem]": size === "large"
           })}
           drag-select-attr={date}
           id={buttonId}
