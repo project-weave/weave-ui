@@ -175,6 +175,8 @@ const EventDateCalendar = ({
       <div
         className={cn(
           "w-full [--u:1rem]",
+          // day corners: 6px in the mini calendar, 12px in the big one
+          isLarge ? "[--day-r:12px]" : "[--day-r:6px]",
           !isLarge && "px-[calc(var(--u)*1.25)] pb-[calc(var(--u)*1.25)] pt-[calc(var(--u)*0.75)]"
         )}
       >
@@ -264,9 +266,9 @@ export default EventDateCalendar;
 // month arrows scale with the calendar too
 const NAV_ARROW_SIZE =
   "h-[calc(var(--u)*2.5)] w-[calc(var(--u)*2.5)] rounded-[calc(var(--u)*0.75)] [&_svg]:h-[var(--u)] [&_svg]:w-[var(--u)]";
-// the mini calendar's arrows are smaller (28px, 8px corners, like its days) so they don't crowd the month title
+// the mini calendar's arrows are smaller (28px, 6px corners, like its days) so they don't crowd the month title
 const MINI_NAV_ARROW_SIZE =
-  "h-[calc(var(--u)*1.75)] w-[calc(var(--u)*1.75)] rounded-[calc(var(--u)*0.5)] [&_svg]:h-[calc(var(--u)*0.875)] [&_svg]:w-[calc(var(--u)*0.875)]";
+  "h-[calc(var(--u)*1.75)] w-[calc(var(--u)*1.75)] rounded-[6px] [&_svg]:h-[calc(var(--u)*0.875)] [&_svg]:w-[calc(var(--u)*0.875)]";
 
 function DateButton({
   day,
@@ -345,7 +347,7 @@ function DateButton({
       aria-label={format(day, "EEEE, MMMM d, yyyy")}
       aria-pressed={isViewMode ? !!isDayVisible : isDaySelected}
       className={cn(
-        "relative my-[calc(var(--u)*0.1875)] flex h-[calc(var(--u)*2)] cursor-pointer touch-none items-center justify-center rounded-[calc(var(--u)*0.5)] p-[1px] text-[calc(var(--u)*0.875)] font-normal outline-none transition-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
+        "relative my-[calc(var(--u)*0.1875)] flex h-[calc(var(--u)*2)] cursor-pointer touch-none items-center justify-center rounded-[var(--day-r)] p-[1px] text-[calc(var(--u)*0.875)] font-normal outline-none transition-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
         !isDaySelected
           ? {
               "border-transparent hover:bg-light-gray": true,
@@ -357,8 +359,8 @@ function DateButton({
           : {
               "ml-auto w-full rounded-r-none border-r-0": isNextDaySelected && day.getDay() !== 6,
               "mr-auto w-full rounded-l-none": isPrevDaySelected && day.getDay() !== 0,
-              "rounded-l-[calc(var(--u)*0.5)]": isNextDaySelected && !isPrevDaySelected,
-              "rounded-r-[calc(var(--u)*0.5)]": isPrevDaySelected && !isNextDaySelected
+              "rounded-l-[var(--day-r)]": isNextDaySelected && !isPrevDaySelected,
+              "rounded-r-[var(--day-r)]": isPrevDaySelected && !isNextDaySelected
             },
         isDaySelected && {
           // selected days in a row join into one continuous bar: no visible borders between them
@@ -366,8 +368,8 @@ function DateButton({
           "border-transparent hover:bg-primary": true,
           "ml-auto w-full rounded-r-none border-r-0": isNextDaySelected && day.getDay() !== 6,
           "mr-auto w-full rounded-l-none border-l-0": isPrevDaySelected && day.getDay() !== 0,
-          "rounded-l-[calc(var(--u)*0.5)]": isNextDaySelected && !isPrevDaySelected,
-          "rounded-r-[calc(var(--u)*0.5)]": isPrevDaySelected && !isNextDaySelected
+          "rounded-l-[var(--day-r)]": isNextDaySelected && !isPrevDaySelected,
+          "rounded-r-[var(--day-r)]": isPrevDaySelected && !isNextDaySelected
         },
         isViewMode && {
           "bg-primary": isDaySelected,

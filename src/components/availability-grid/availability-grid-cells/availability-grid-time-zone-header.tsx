@@ -32,7 +32,7 @@ export default function AvailabilityGridTimeZoneHeader() {
             <PopoverTrigger asChild>
               <button
                 aria-label="Add a time zone to compare"
-                className="flex h-6 w-5 items-center justify-center rounded-md text-dark-gray transition-[background-color,color,transform] duration-150 hover:bg-input hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
+                className="flex h-6 w-5 items-center justify-center rounded-xl text-dark-gray transition-[background-color,color,transform] duration-150 hover:bg-input hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
                 title="Add a time zone"
                 type="button"
               >
@@ -85,7 +85,7 @@ function TimeZoneLabel({ isPrimary, timeZone, zones }: TimeZoneLabelProps) {
         <button
           aria-label={`${isPrimary ? "Primary" : "Extra"} time zone: ${option.name}, ${option.city}. Change or remove it.`}
           className={cn(
-            "flex w-[var(--time-zone-column-width)] shrink-0 justify-end rounded-md py-1 pr-1.5 text-2xs transition-[background-color,color] duration-150 hover:bg-input hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "flex w-[var(--time-zone-column-width)] shrink-0 justify-end rounded-xl py-1 pr-1.5 text-2xs transition-[background-color,color] duration-150 hover:bg-input hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             isPrimary ? "font-medium text-black" : "text-dark-gray",
             open && "bg-input text-black"
           )}
@@ -160,7 +160,7 @@ function MenuItem({ destructive, hint, icon, label, onClick }: MenuItemProps) {
   return (
     <button
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-sm px-2 py-2 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex w-full items-center gap-2.5 rounded-[6px] px-2 py-2 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         destructive ? "text-red-500 hover:bg-red-50" : "hover:bg-light-gray/60"
       )}
       onClick={onClick}
