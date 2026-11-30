@@ -11,7 +11,12 @@ const TOAST_REMOVE_DELAY = 1000;
 type ToasterToast = {
   action?: ToastActionElement;
   description?: React.ReactNode;
+  // small icon in front of the text (pencil, eye, star, check…)
+  icon?: React.ReactNode;
   id: string;
+  // app moves from the create page to the new event's page)
+  keepOnPageChange?: boolean;
+  // toasts close when you switch pages unless this is set (e.g. "Event created", which is shown while the
   title?: React.ReactNode;
 } & ToastProps;
 
@@ -137,15 +142,68 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">;
 
+// every toast closes on its own after this long unless it asks to stay (duration: Infinity, e.g. "Saving…")
+export const TOAST_DURATION_MS = 3000;
+const autoDismissTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
+const visibilityListeners = new Map<string, () => void>();
+
+function stopAutoDismiss(id: string) {
+  clearTimeout(autoDismissTimeouts.get(id));
+  autoDismissTimeouts.delete(id);
+  const listener = visibilityListeners.get(id);
+  if (listener) document.removeEventListener("visibilitychange", listener);
+  visibilityListeners.delete(id);
+}
+
+// We time toasts ourselves instead of relying on Radix, which pauses its timer while the pointer is over
+// the toasts (they sit right above the control bar) and doesn't restart it when a toast is updated.
+// The countdown pauses while the tab is hidden, so a toast is never missed because you were in another tab.
+function scheduleAutoDismiss(id: string, duration: number | undefined, dismiss: () => void) {
+  stopAutoDismiss(id);
+  const ms = duration ?? TOAST_DURATION_MS;
+  if (!Number.isFinite(ms)) return;
+
+  let remaining = ms;
+  let startedAt = Date.now();
+  function start() {
+    startedAt = Date.now();
+    autoDismissTimeouts.set(
+      id,
+      setTimeout(() => {
+        stopAutoDismiss(id);
+        dismiss();
+      }, remaining)
+    );
+  }
+  function onVisibilityChange() {
+    if (!autoDismissTimeouts.has(id) && !document.hidden) return start();
+    if (document.hidden) {
+      clearTimeout(autoDismissTimeouts.get(id));
+      autoDismissTimeouts.delete(id);
+      remaining = Math.max(0, remaining - (Date.now() - startedAt));
+    }
+  }
+  if (typeof document === "undefined") return;
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  visibilityListeners.set(id, onVisibilityChange);
+  if (document.hidden) return;
+  start();
+}
+
 function toast({ ...props }: Toast) {
   const id = genId();
 
-  const update = (props: ToasterToast) =>
+  const dismiss = () => {
+    stopAutoDismiss(id);
+    dispatch({ toastId: id, type: "DISMISS_TOAST" });
+  };
+  const update = (props: Partial<ToasterToast>) => {
     dispatch({
       toast: { ...props, id },
       type: "UPDATE_TOAST"
     });
-  const dismiss = () => dispatch({ toastId: id, type: "DISMISS_TOAST" });
+    scheduleAutoDismiss(id, props.duration, dismiss);
+  };
 
   dispatch({
     toast: {
@@ -158,6 +216,7 @@ function toast({ ...props }: Toast) {
     },
     type: "ADD_TOAST"
   });
+  scheduleAutoDismiss(id, props.duration, dismiss);
 
   return {
     dismiss,

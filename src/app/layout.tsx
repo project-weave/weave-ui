@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 
 import MainNav from "@/components/navbar";
+import SplashScreen from "@/components/splash-screen";
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/utils/cn";
 
@@ -33,11 +34,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html className="" lang="en">
       <body className={cn("relative flex items-center justify-center", dmSans.className)} suppressHydrationWarning>
+        <SplashScreen />
         <Analytics />
         <Providers>
           <div className="mx-auto flex w-full max-w-[85rem]">
             <MainNav />
-            <div className="z-0 w-full pt-[3.25rem] md:pt-[3.75rem] ">{children}</div>
+            <div className="w-full pt-[3.25rem] md:pt-[3.75rem]">{children}</div>
           </div>
           <Toaster />
         </Providers>

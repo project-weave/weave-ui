@@ -1,5 +1,5 @@
 import { format, parseISO } from "date-fns";
-import { MouseEvent, useEffect, useRef, useState } from "react";
+import { MouseEvent, TouchEvent as ReactTouchEvent, useEffect, useRef, useState } from "react";
 
 import { DragMode } from "@/hooks/useDragSelect";
 import {
@@ -21,6 +21,7 @@ export type TimeSlotDragSelectionState = {
   isDragSelecting: boolean;
   onMouseDragMove: GridDragMoveHandler;
   onMouseDragStart: GridDragStartHandler;
+  onTouchDragCancel: () => void;
   onTouchDragMove: GridDragMoveHandler;
   onTouchDragStart: GridDragStartHandler;
   selectedTimeSlots: TimeSlot[];
@@ -147,9 +148,11 @@ export default function AvailabilityGridTimeSlot({
     return [row, col];
   }
 
+  // A touch on the grid never scrolls (the cells are touch-none): sideways swiping only works on the row of
+  // dates, and the page only scrolls up and down outside the card. While editing, dragging selects times;
+  // while viewing, it moves the highlighted time so you can see who's free.
   function handleTouchStart(e: TouchEvent) {
     if (isSaving) return;
-    if (e.cancelable) e.preventDefault();
     const [row, col] = extractRowCol(e);
 
     if (isEditMode(mode)) onTouchDragStart(row, col);
@@ -165,8 +168,11 @@ export default function AvailabilityGridTimeSlot({
     if (row !== -1 && col !== -1) setHoveredTimeSlot(getTimeSlot(sortedEventTimes[row], sortedEventDates[col]));
   }
 
-  function handleTouchEnd() {
-    if (isEditMode(mode)) setHoveredTimeSlot(null);
+  function handleTouchEnd(e: ReactTouchEvent<HTMLButtonElement>) {
+    if (!isEditMode(mode)) return;
+    // a tap or drag: stop the browser from also sending mouse events, which would toggle the cell again
+    if (e.cancelable) e.preventDefault();
+    setHoveredTimeSlot(null);
   }
 
   useRegisterNonPassiveTouchEvents({
@@ -219,11 +225,13 @@ export default function AvailabilityGridTimeSlot({
   }
 
   function getBorderStyle() {
-    if (isViewMode(mode)) return "solid";
-    const rightStyle = hasDateGapRight || isRightBorder ? "solid" : "dashed";
-    const leftStyle = hasDateGapLeft || isLeftBorder ? "solid" : "dashed";
+    // the line marking the hovered time is dotted so it's easier on the eye than a solid black rule
+    if (isViewMode(mode)) return isTimeHovered && !isTimeSlotHovered ? "dotted solid solid solid" : "solid";
+    // while editing, the divider between dates that aren't next to each other is dotted
+    const rightStyle = isRightBorder ? "solid" : hasDateGapRight ? "dotted" : "dashed";
+    const leftStyle = isLeftBorder ? "solid" : hasDateGapLeft ? "dotted" : "dashed";
     const bottomStyle = isBottomBorder ? "solid" : "dashed";
-    const topStyle = isTimeHovered || isTopBorder ? "solid" : "dashed";
+    const topStyle = isTopBorder ? "solid" : isTimeHovered ? "dotted" : "dashed";
     return `${topStyle} ${rightStyle} ${bottomStyle} ${leftStyle}`;
   }
 
@@ -234,11 +242,15 @@ export default function AvailabilityGridTimeSlot({
       aria-label={`${format(parseISO(timeSlot), "EEEE, MMMM d, h:mm a")} (event time)`}
       aria-pressed={isEditMode(mode) ? isSelected : undefined}
       className={cn(
-        "h-full w-full cursor-pointer touch-none appearance-none border-b-0 border-t-[1px] border-dark-gray outline-none focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary",
+        "h-full w-full cursor-pointer appearance-none border-b-0 border-t-[1px] border-dark-gray outline-none focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary",
         borderXSizeStyles,
+        // big touch screens (the card scrolls inside itself there) can still scroll the times while viewing
+        isEditMode(mode) ? "touch-none" : "touch-none lg:touch-pan-y",
         {
-          "bg-primary-purple hover:bg-primary-purple/60": (isSelected || isBeingAdded) && !isBeingRemoved,
+          "bg-primary-purple": (isSelected || isBeingAdded) && !isBeingRemoved,
           "border-r-2": hasDateGapRight,
+          // while editing, the dotted divider is drawn once for the whole column (see DateGapDivider)
+          "border-r-transparent": hasDateGapRight && isEditMode(mode) && !isRightBorder,
           "border-t-2 border-t-black": isTimeHovered,
           "border-t-0": !shouldDisplayBorder && !isTimeHovered
         },

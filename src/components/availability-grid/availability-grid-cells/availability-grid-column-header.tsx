@@ -4,7 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/button";
 import useAvailabilityGridStore, { isViewMode } from "@/store/availabilityGridStore";
 import { AvailabilityType } from "@/types/Event";
-import { EventDate, getDateFromTimeSlot, getTimeSlot } from "@/types/Timeslot";
+import { EventDate, getTimeSlot } from "@/types/Timeslot";
 import { cn } from "@/utils/cn";
 
 type AvailabilityGridColumnHeaderProps = {
@@ -27,11 +27,9 @@ export default function AvailabilityGridColumnHeader({
     useShallow((state) => [state.selectedTimeSlots, state.addSelectedTimeSlots, state.removeSelectedTimeSlots])
   );
 
-  const isDateHovered = useAvailabilityGridStore((state) => eventDate === getDateFromTimeSlot(state.hoveredTimeSlot));
+  // briefly underline a date after it's picked in the mini calendar (but not on hover)
   const isDateFocused = useAvailabilityGridStore(
-    (state) =>
-      eventDate === state.focusedDate &&
-      (state.hoveredTimeSlot === null || eventDate === getDateFromTimeSlot(state.hoveredTimeSlot))
+    (state) => eventDate === state.focusedDate && state.hoveredTimeSlot === null
   );
 
   const parsedDate = isValid(parseISO(eventDate)) ? parseISO(eventDate) : startOfToday();
@@ -52,11 +50,23 @@ export default function AvailabilityGridColumnHeader({
     }
   }
 
+  // the date ("Dec 14") or day ("Sun") above each column: same size, colour and behaviour for both kinds of event.
+  // A grey chip you can click to fill the whole column while editing, plain text while viewing.
+  const dateChipClassName = cn(
+    "text-text-primary flex h-6 items-center justify-center whitespace-nowrap rounded-[8px] border-[1px] border-none bg-input px-2 text-sm font-normal transition-all hover:opacity-80",
+    {
+      "bg-primary-purple text-white hover:bg-primary-hover": isAllTimeSlotForDateSelected,
+      "text-text-primary cursor-default bg-transparent hover:bg-transparent": isViewMode(mode)
+    }
+  );
+
   return (
     <div
       className={cn("flex h-full flex-col items-center justify-center border-transparent bg-white", borderXSizeStyles, {
         "pt-2": availabilityType === AvailabilityType.DAYS_OF_WEEK,
-        "border-r-2 border-r-dark-gray": hasDateGapRight
+        "border-r-2 border-r-dark-gray": hasDateGapRight,
+        // while editing, the dotted divider is drawn once for the whole column (see DateGapDivider)
+        "border-r-transparent": hasDateGapRight && !isViewMode(mode)
       })}
       onMouseEnter={onMouseEnter}
     >
@@ -64,13 +74,7 @@ export default function AvailabilityGridColumnHeader({
         <div className="flex flex-col items-center space-y-1">
           <h3 className="text-sm font-normal text-text-light">{format(parsedDate, "EEE")}</h3>
           <Button
-            className={cn(
-              "text-text-primary flex h-6 items-center justify-center whitespace-nowrap rounded-sm border-[1px] border-none bg-input px-2 text-sm font-normal transition-all hover:opacity-80",
-              {
-                "bg-primary-purple text-white hover:bg-primary-hover": isAllTimeSlotForDateSelected,
-                "text-text-primary cursor-default bg-transparent hover:bg-transparent": isViewMode(mode)
-              }
-            )}
+            className={dateChipClassName}
             disabled={isSaving}
             onClick={dateClickedHandler}
             type="button"
@@ -82,24 +86,18 @@ export default function AvailabilityGridColumnHeader({
       )}
       <div
         className={cn("border-b-2 border-transparent pb-2 text-center xl:w-16", {
-          "border-b-2 border-primary-purple": isDateHovered || isDateFocused
+          "border-primary-purple": isDateFocused
         })}
       >
         {availabilityType === AvailabilityType.DAYS_OF_WEEK && (
           <Button
-            className={cn(
-              "text-transition-all mb-0.5 w-14 rounded-xl border-2 border-transparent bg-input text-lg font-normal tracking-wide hover:opacity-80",
-              {
-                "bg-primary text-white hover:bg-primary-hover": isAllTimeSlotForDateSelected,
-                "cursor-default bg-white text-sm text-secondary hover:bg-white lg:text-base": isViewMode(mode)
-              }
-            )}
+            className={cn(dateChipClassName, "mb-0.5")}
             disabled={isSaving}
             onClick={dateClickedHandler}
             type="button"
             variant="ghost"
           >
-            <time dateTime={eventDate}> {format(parsedDate, "EEE")}</time>
+            <time dateTime={eventDate}>{format(parsedDate, "EEE")}</time>
           </Button>
         )}
       </div>
