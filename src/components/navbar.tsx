@@ -125,7 +125,7 @@ export default function NavBar() {
 export function NewWeaveButton({ className, onClick }: { className?: string; onClick: () => void }) {
   return (
     <Button className={className} onClick={onClick} type="button">
-      <Plus aria-hidden="true" className="h-[17px] w-[17px]" strokeWidth={1.75} />
+      <Plus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
       New Weave
     </Button>
   );

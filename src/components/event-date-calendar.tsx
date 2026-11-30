@@ -262,7 +262,8 @@ const EventDateCalendar = ({
 export default EventDateCalendar;
 
 // month arrows scale with the calendar too
-const NAV_ARROW_SIZE = "h-8 w-8 rounded-[5px] [&_svg]:h-[var(--u)] [&_svg]:w-[var(--u)]";
+const NAV_ARROW_SIZE =
+  "h-[calc(var(--u)*2.5)] w-[calc(var(--u)*2.5)] rounded-[calc(var(--u)*0.75)] [&_svg]:h-[var(--u)] [&_svg]:w-[var(--u)]";
 
 function DateButton({
   day,
