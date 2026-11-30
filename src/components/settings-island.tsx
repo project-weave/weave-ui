@@ -56,6 +56,10 @@ interface SettingsIslandProps {
 // shared hover + press-down feedback for every button in the control bar
 const PRESSABLE =
   "transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.97] motion-reduce:transition-none";
+// The View and Edit icons are lined up like the + in New Weave: about as tall as the capital letters and
+// centred on them (which sit a little above the button's middle), drawn with the same ~1.3px line as the text
+const MODE_ICON_ALIGN = "shrink-0 -translate-y-px";
+const MODE_ICON_STROKE = 1.3;
 // how long the copy button stays green with a check after copying
 const COPIED_FEEDBACK_MS = 1500;
 
@@ -227,7 +231,13 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                   type="button"
                   variant="ghost"
                 >
-                  <Pencil absoluteStrokeWidth aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <Pencil
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                    className={MODE_ICON_ALIGN}
+                    size={12}
+                    strokeWidth={MODE_ICON_STROKE}
+                  />
                   <span className="hidden xs:inline">Edit</span>
                 </Button>
               </div>
@@ -377,20 +387,20 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
 // label, including when the button is disabled
 function EyeIcon() {
   return (
-    <svg aria-hidden="true" className="h-[15px] w-[15px] shrink-0" fill="none" viewBox="0 0 15 15">
+    <svg aria-hidden="true" className={cn("h-4 w-4 shrink-0", MODE_ICON_ALIGN)} fill="none" viewBox="0 0 15 15">
       <path
         d="M1.875 8.125C4.125 3.125 10.875 3.125 13.125 8.125"
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.5}
+        strokeWidth={(MODE_ICON_STROKE * 15) / 16}
       />
       <path
         d="M5.625 8.75C5.625 9.78553 6.46447 10.625 7.5 10.625C8.53553 10.625 9.375 9.78553 9.375 8.75C9.375 7.71447 8.53553 6.875 7.5 6.875C6.46447 6.875 5.625 7.71447 5.625 8.75Z"
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.5}
+        strokeWidth={(MODE_ICON_STROKE * 15) / 16}
       />
     </svg>
   );

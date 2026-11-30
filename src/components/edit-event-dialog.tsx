@@ -8,8 +8,9 @@ import useGetEvent from "@/hooks/requests/useGetEvent";
 import useAvailabilityGridStore from "@/store/availabilityGridStore";
 import { cn } from "@/utils/cn";
 
-// calendar with a pencil, drawn in the button's text colour. Strokes stay 1.5px at any size, like the
-// Best times star
+// Calendar with a pencil, drawn in the button's text colour. At 14px its lines are the same ~0.9px as the
+// Best times star's (the star is 14px with a 1.5 stroke on a 24 grid; this icon is on a 25 grid)
+const CALENDAR_STROKE = (1.5 * 25) / 24;
 function CalendarEditIcon({ className }: { className?: string }) {
   return (
     <svg aria-hidden="true" className={className} fill="none" viewBox="0 0 25 25">
@@ -18,40 +19,35 @@ function CalendarEditIcon({ className }: { className?: string }) {
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
+        strokeWidth={CALENDAR_STROKE}
       />
       <path
         d="M12 21H20C21.1046 21 22 20.1046 22 19V10H4V13M10 4V2M10 4V6M10 4H17.5"
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
+        strokeWidth={CALENDAR_STROKE}
       />
       <path
         d="M22 10V6C22 4.89543 21.1046 4 20 4H18"
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
+        strokeWidth={CALENDAR_STROKE}
       />
       <path
         d="M18 2V6"
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
+        strokeWidth={CALENDAR_STROKE}
       />
       <path
         d="M4 10V6C4 4.89543 4.8954 4 6 4H6.5"
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
+        strokeWidth={CALENDAR_STROKE}
       />
     </svg>
   );

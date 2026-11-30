@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { format, parse, parseISO, startOfToday } from "date-fns";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -18,6 +19,7 @@ import SlidingToggle from "@/components/ui/sliding-toggle";
 import { TOAST_ICONS } from "@/components/ui/toast-icons";
 import { useToast } from "@/components/ui/use-toast";
 import useCreateEvent, { CreateEventRequest } from "@/hooks/requests/useCreateEvent";
+import { GetEventResponse } from "@/hooks/requests/useGetEvent";
 import useUpdateEvent from "@/hooks/requests/useUpdateEvent";
 import useElementInView from "@/hooks/useElementInView";
 import { AvailabilityType, Event, EventForm, EventFormSchema } from "@/types/Event";
@@ -153,6 +155,7 @@ export default function NewEventForm({ editing }: NewEventFormProps = {}) {
   const router = useRouter();
   const { isPending, isSuccess, mutateAsync } = useCreateEvent();
   const { isPending: isSaving, mutateAsync: saveEvent } = useUpdateEvent();
+  const queryClient = useQueryClient();
   // the "creating your Weave" animation: which details have been read back so far, then "Event created"
   const [creating, setCreating] = useState<{
     completedSteps: number;
@@ -203,11 +206,18 @@ export default function NewEventForm({ editing }: NewEventFormProps = {}) {
     };
 
     if (editedEvent) {
+      // Show the change straight away: close the modal and update the event on the page (name, dates and
+      // times in the left column and the grid) while it saves. If saving fails, put the old details back.
+      const queryKey = ["event", editedEvent.id];
+      const previous = queryClient.getQueryData<GetEventResponse>(queryKey);
+      if (previous)
+        queryClient.setQueryData<GetEventResponse>(queryKey, { ...previous, event: { ...previous.event, ...req } });
+      editing?.onSaved();
       try {
         await saveEvent({ eventId: editedEvent.id, request: req });
         toast({ description: "Event saved", duration: 3000, icon: TOAST_ICONS.done, variant: "success" });
-        editing?.onSaved();
       } catch {
+        if (previous) queryClient.setQueryData(queryKey, previous);
         toast({ description: "Couldn't save event. Try again.", duration: 3000, variant: "failure" });
       }
       return;
