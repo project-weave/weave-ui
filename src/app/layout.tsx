@@ -12,8 +12,13 @@ import Providers from "./providers";
 
 const dmSans = DM_Sans({ display: "swap", subsets: ["latin"] });
 
+const DESCRIPTION =
+  "Weave is designed to help you save time, whether it's seeing your friends or planning a club meeting, we've got you covered.";
+
 export const metadata: Metadata = {
+  description: DESCRIPTION,
   openGraph: {
+    description: DESCRIPTION,
     images: [
       {
         alt: "Weave Logo",
@@ -24,10 +29,11 @@ export const metadata: Metadata = {
       }
     ],
     locale: "en-US",
-    title: "Weave | find time for what's important",
+    title: "Weave",
     type: "website",
     url: "https://weave-chi.vercel.app"
-  }
+  },
+  title: "Weave"
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
