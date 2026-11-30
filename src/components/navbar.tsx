@@ -52,11 +52,12 @@ export default function NavBar() {
               className="flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               href="/"
             >
-              {/* the purple mark with the wordmark, the mark exactly as tall as the W */}
+              {/* the purple mark with the wordmark, the mark exactly as tall as the W. Nudged up 1px so its middle lines up
+                  with the middle of the capitals in "Our story" and "How it works". */}
               <Image
                 alt="Weave"
-                className="h-[17px] w-auto"
-                height={17}
+                className="h-[13px] w-auto -translate-y-px"
+                height={13}
                 priority
                 src="/logo-wordmark.svg"
                 width={100}

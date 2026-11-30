@@ -205,14 +205,14 @@ const EventDateCalendar = ({
               {isNextAndPrevButtonsVisible && (
                 <span className="absolute right-0 top-1/2 flex -translate-y-1/2 gap-[calc(var(--u)*0.375)]">
                   <NavArrowButton
-                    className={NAV_ARROW_SIZE}
+                    className={isLarge ? NAV_ARROW_SIZE : MINI_NAV_ARROW_SIZE}
                     direction="previous"
                     disabled={isCurrentMonthEarliest}
                     label="Previous month"
                     onClick={setPrevMonth}
                   />
                   <NavArrowButton
-                    className={NAV_ARROW_SIZE}
+                    className={isLarge ? NAV_ARROW_SIZE : MINI_NAV_ARROW_SIZE}
                     direction="next"
                     disabled={isCurrentMonthLatest}
                     label="Next month"
@@ -264,6 +264,9 @@ export default EventDateCalendar;
 // month arrows scale with the calendar too
 const NAV_ARROW_SIZE =
   "h-[calc(var(--u)*2.5)] w-[calc(var(--u)*2.5)] rounded-[calc(var(--u)*0.75)] [&_svg]:h-[var(--u)] [&_svg]:w-[var(--u)]";
+// the mini calendar's arrows are smaller (28px, 8px corners, like its days) so they don't crowd the month title
+const MINI_NAV_ARROW_SIZE =
+  "h-[calc(var(--u)*1.75)] w-[calc(var(--u)*1.75)] rounded-[calc(var(--u)*0.5)] [&_svg]:h-[calc(var(--u)*0.875)] [&_svg]:w-[calc(var(--u)*0.875)]";
 
 function DateButton({
   day,
