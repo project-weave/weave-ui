@@ -15,23 +15,34 @@ const dmSans = DM_Sans({ display: "swap", subsets: ["latin"] });
 const DESCRIPTION =
   "Weave is designed to help you save time, whether it's seeing your friends or planning a club meeting, we've got you covered.";
 
+// Link previews (iMessage, Slack, etc.): a short video of the Weave mark drawing itself, the same animation as
+// the intro screen. Apps that can't play it show the still image of the finished mark instead.
 export const metadata: Metadata = {
   description: DESCRIPTION,
+  metadataBase: new URL("https://weaveapp.ca"),
   openGraph: {
     description: DESCRIPTION,
     images: [
       {
-        alt: "Weave Logo",
-        height: 630,
+        alt: "Weave logo",
+        height: 1008,
         type: "image/png",
-        url: "https://weave-chi.vercel.app/link-preview.png",
-        width: 1200
+        url: "https://weaveapp.ca/weave-preview.png",
+        width: 1512
       }
     ],
     locale: "en-US",
     title: "Weave",
     type: "website",
-    url: "https://weave-chi.vercel.app"
+    url: "/",
+    videos: [
+      {
+        height: 1008,
+        type: "video/mp4",
+        url: "https://weaveapp.ca/weave-preview.mp4",
+        width: 1512
+      }
+    ]
   },
   title: "Weave"
 };
