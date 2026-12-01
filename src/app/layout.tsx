@@ -19,17 +19,14 @@ const DESCRIPTION =
 // the intro screen. Apps that can't play it show the still image of the finished mark instead.
 export const metadata: Metadata = {
   description: DESCRIPTION,
-  // Tab icon: the purple mark on a clear background in light mode, and on a white square in dark mode so it
-  // stands out on dark tabs. 16px and 32px are drawn separately so each stays sharp. public/favicon.ico (the
-  // clear mark) is the fallback for browsers that don't read these.
+  // Tab icon: the purple mark on a clear background, in light and dark mode. 16px and 32px are drawn
+  // separately so each stays sharp. public/favicon.ico (the same mark) is the fallback for older browsers.
   icons: {
     // listed by hand: once icons are set here, Next stops adding src/app/apple-icon.png on its own
     apple: [{ sizes: "180x180", type: "image/png", url: "/apple-icon.png" }],
     icon: [
-      { media: "(prefers-color-scheme: light)", sizes: "32x32", type: "image/png", url: "/favicon-light-32.png" },
-      { media: "(prefers-color-scheme: light)", sizes: "16x16", type: "image/png", url: "/favicon-light-16.png" },
-      { media: "(prefers-color-scheme: dark)", sizes: "32x32", type: "image/png", url: "/favicon-dark-32.png" },
-      { media: "(prefers-color-scheme: dark)", sizes: "16x16", type: "image/png", url: "/favicon-dark-16.png" }
+      { sizes: "32x32", type: "image/png", url: "/favicon-32.png" },
+      { sizes: "16x16", type: "image/png", url: "/favicon-16.png" }
     ]
   },
   metadataBase: new URL("https://weaveapp.ca"),
