@@ -31,6 +31,8 @@ import AvailabilityGridHeader from "./availability-grid-header";
 import { AvailabilityGridNode } from "./availability-grid-node";
 import ViewModeDragHint from "./view-mode-drag-hint";
 
+type AvailabilityForm = Pick<EventResponse, "alias" | "availabilities">;
+
 export default function AvailabilityGrid() {
   const { availabilityType, eventId, eventResponses, sortedEventDates, sortedEventTimes } = useAvailabilityGridStore(
     (state) => state.eventData
@@ -50,7 +52,7 @@ export default function AvailabilityGrid() {
 
   const { mutateAsync } = useUpdateAvailability();
 
-  const { formState, handleSubmit, setValue } = useForm<EventResponse>({
+  const { formState, handleSubmit, setValue } = useForm<AvailabilityForm>({
     defaultValues: {
       alias: "",
       availabilities: []
@@ -66,7 +68,7 @@ export default function AvailabilityGrid() {
     setValue("availabilities", selectedTimeSlots);
   }, [selectedTimeSlots, setValue]);
 
-  async function onSubmit({ alias, availabilities }: EventResponse) {
+  async function onSubmit({ alias, availabilities }: AvailabilityForm) {
     const req: UpdateAvailabilityRequest = {
       alias,
       availabilities,

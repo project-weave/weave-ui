@@ -5,7 +5,7 @@ type useRegisterNonPassiveTouchEventsProps = {
   onTouchEnd?: (event: TouchEvent) => void;
   onTouchMove?: (event: TouchEvent) => void;
   onTouchStart?: (event: TouchEvent) => void;
-  ref: React.RefObject<HTMLElement>;
+  ref: React.RefObject<HTMLElement | null>;
 };
 
 export default function useRegisterNonPassiveTouchEvents({

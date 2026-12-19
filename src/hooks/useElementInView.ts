@@ -1,6 +1,6 @@
 import { RefObject, useEffect, useState } from "react";
 
-export default function useElementInView(ref: RefObject<HTMLElement>) {
+export default function useElementInView(ref: RefObject<HTMLElement | null>) {
   const [isElementInView, setIsElementInView] = useState(false);
 
   useEffect(() => {

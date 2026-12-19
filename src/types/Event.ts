@@ -16,7 +16,7 @@ export enum AvailabilityType {
   SPECIFIC_DATES,
   DAYS_OF_WEEK
 }
-const AvailbilityTypeSchema = z.nativeEnum(AvailabilityType);
+const AvailabilityTypeSchema = z.enum(AvailabilityType);
 
 export interface Event {
   dates: EventDate[];
@@ -28,32 +28,21 @@ export interface Event {
   timeZone: string;
 }
 
-export interface EventForm {
-  availabilityType: AvailabilityType;
-  daysOfTheWeek: Set<EventDate>;
-  name: string;
-  specificDates: Set<EventDate>;
-  startTime: EventTime;
-  timeRange: {
-    endTime: EventTime;
-    startTime: EventTime;
-  };
-  timeZone: string;
-}
+export type EventForm = z.output<typeof EventFormSchema>;
 
 export const EventFormSchema = z
   .object({
-    availabilityType: AvailbilityTypeSchema,
-    daysOfTheWeek: z.set(EventDateSchema).default(new Set<EventDate>()),
+    availabilityType: AvailabilityTypeSchema,
+    daysOfTheWeek: z.set(EventDateSchema).default(() => new Set<EventDate>()),
     name: z
       .string()
       .transform((str) => str.trim())
       .pipe(z.string().min(1, { message: "Event name must be at least 1 character long." })),
-    specificDates: z.set(EventDateSchema).default(new Set<EventDate>()),
+    specificDates: z.set(EventDateSchema).default(() => new Set<EventDate>()),
     timeRange: z
       .object({
-        endTime: z.string(EventTimeSchema),
-        startTime: z.string(EventTimeSchema)
+        endTime: EventTimeSchema,
+        startTime: EventTimeSchema
       })
       .refine(
         (data) => {
@@ -72,7 +61,7 @@ export const EventFormSchema = z
     if (data.availabilityType === AvailabilityType.SPECIFIC_DATES) {
       if (data.specificDates.size === 0) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: "You must select at least one date.",
           path: ["specificDates"]
         });
@@ -80,7 +69,7 @@ export const EventFormSchema = z
     } else if (data.availabilityType === AvailabilityType.DAYS_OF_WEEK) {
       if (data.daysOfTheWeek.size === 0) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: "You must select at least one day of the week.",
           path: ["daysOfTheWeek"]
         });

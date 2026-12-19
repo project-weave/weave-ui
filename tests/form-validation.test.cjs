@@ -39,6 +39,17 @@ test("UTC is a valid event time zone", () => {
   assert.equal(result.success, true);
 });
 
+test("invalid time strings cannot slip through the midnight end-time exception", () => {
+  const form = { ...base, availabilityType: 0, specificDates: new Set(["2026-11-02"]) };
+  for (const startTime of ["", "29:00:00", "noon"]) {
+    const result = EventFormSchema.safeParse({ ...form, timeRange: { startTime, endTime: "00:00:00" } });
+    assert.equal(result.success, false);
+    assert.deepEqual(result.error.issues[0].path, ["timeRange", "startTime"]);
+  }
+  const valid = EventFormSchema.safeParse({ ...form, timeRange: { startTime: "23:30:00", endTime: "00:00:00" } });
+  assert.equal(valid.success, true);
+});
+
 test("invalid and empty event time zones are rejected", () => {
   for (const timeZone of ["", "Not/A_Time_Zone"]) {
     const result = EventFormSchema.safeParse({
