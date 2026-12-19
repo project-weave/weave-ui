@@ -127,3 +127,17 @@ test("login preserves an unfinished event with both date modes in the initiating
   saveNewEventDraft({ ...form, timeZone: "Unknown/Zone" });
   assert.equal(takeNewEventDraft(), undefined);
 });
+
+test("login accepts a draft before the inactive date picker mounts", (t) => {
+  withTab(t);
+  const { saveNewEventDraft, takeNewEventDraft } = require("../src/utils/newEventDraft.ts");
+  const form = {
+    availabilityType: 1,
+    daysOfTheWeek: new Set(["2023-01-02"]),
+    name: "Tea",
+    timeRange: { startTime: "11:00:00", endTime: "12:00:00" },
+    timeZone: "UTC"
+  };
+  assert.equal(saveNewEventDraft(form), true);
+  assert.deepEqual(takeNewEventDraft(), { ...form, specificDates: new Set() });
+});

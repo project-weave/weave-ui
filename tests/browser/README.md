@@ -22,6 +22,6 @@ npx --yes --package @playwright/cli playwright-cli --session weave-google run-co
 npx --yes --package @playwright/cli playwright-cli --session weave-google close
 ```
 
-This test creates a poll and saves a response only after verifying the loopback demo provider. It checks login and cancellation, draft preservation, Calendar errors and conflicts, explicit saving, private event history, returning users, mobile logout and account isolation. Ctrl+C in the API terminal removes the temporary database.
+This test creates a poll and saves a response only after verifying the loopback demo provider. It checks login and cancellation, draft preservation, Calendar errors and conflicts, explicit saving, private event history, guest imports after expired consent, mobile logout and account isolation. Ctrl+C in the API terminal removes the temporary database.
 
 Run `npm test` for fast unit tests covering dates, forms, time search, drafts and Calendar previews.

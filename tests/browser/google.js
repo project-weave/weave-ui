@@ -125,6 +125,32 @@ async function checkGoogle(page) {
     await button("Log out").click();
     await button("Add availability").waitFor();
     assert((await button("Edit existing").count()) === 0, "Guest could choose an account name");
+    await button("Add availability").click();
+    await dialog.getByRole("textbox").fill("Guest");
+    await button("Continue").click();
+    await slot("0_0").click();
+    await button("Open menu").click();
+    await button("Log in").click();
+    await button("Back to event").click();
+    assert((await selected()) === 1, "Opening login lost the guest draft");
+
+    await calendar.click();
+    await button("Continue to Google").click();
+    await button("All times free").waitFor();
+    // Simulate returning after the short-lived authorization cookie expired.
+    await page.context().clearCookies({ name: "weave_google_calendar" });
+    await button("All times free").click();
+    await button("Try again").waitFor();
+    assert(page.url() === url && (await selected()) === 1, "Expired consent lost the draft");
+    await button("Try again").click();
+    await button("All times free").click();
+    await button("Apply times").click();
+    assert((await selected()) > 1, "Guest could not import free times");
+    await button("View").click();
+    await button("Discard").click();
+    assert(writes.length === 1 && (await read()).length === 1, "Discarded guest preview was saved");
+    passed.push("guest import, expired consent, retry and discard on mobile");
+
     await button("Open menu").click();
     await login("Sign in as Bo");
     await button("Add availability").waitFor();

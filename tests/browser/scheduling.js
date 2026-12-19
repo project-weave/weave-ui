@@ -1,6 +1,8 @@
 async function checkScheduling(page) {
   const origin = new URL(page.url()).origin;
-  if (!origin.startsWith("http")) throw new Error("Open the local app before running these checks.");
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname)) {
+    throw new Error("Open the local app before running these checks.");
+  }
   const passed = [];
   const pageErrors = [];
   const consoleErrors = [];
@@ -127,6 +129,7 @@ async function checkScheduling(page) {
   await page.goto(`${origin}/${event.id}`);
   await button("Add availability").click();
   const namePrompt = page.getByRole("dialog", { name: "Add your availability", exact: true });
+  assert((await button("Log in").count()) === 0, "Google login shown without a configured origin");
   assert(
     (await namePrompt.getByRole("button", { name: "Back", exact: true }).count()) === 0,
     "Name prompt exposes participant switching"
@@ -134,6 +137,7 @@ async function checkScheduling(page) {
   await page.getByPlaceholder("What is your name?", { exact: true }).fill("Regression Person");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await namePrompt.waitFor({ state: "hidden" });
+  assert((await button("Import from Google Calendar").count()) === 0, "Calendar shown without a configured origin");
   const selected = () => page.locator('[grid-drag-select-attr][aria-pressed="true"]').count();
   const firstSlot = page.locator('[grid-drag-select-attr="0_0"]');
   await firstSlot.press("Space");

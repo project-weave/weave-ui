@@ -1,4 +1,4 @@
-import { AvailabilityType, EventForm } from "../types/Event";
+import { AvailabilityType, EventFormSchema } from "../types/Event";
 import { EventDateSchema, EventTimeSchema } from "../types/Timeslot";
 import { z } from "zod";
 
@@ -17,17 +17,17 @@ const DraftSchema = z.object({
   timeZone: z.string().refine(isSupportedTimeZone)
 });
 
-export function saveNewEventDraft(values: EventForm) {
+export function saveNewEventDraft(values: z.input<typeof EventFormSchema>) {
   const { availabilityType, daysOfTheWeek, name, specificDates, timeRange, timeZone } = values;
   try {
     sessionStorage.setItem(
       KEY,
       JSON.stringify({
         availabilityType,
-        daysOfTheWeek: Array.from(daysOfTheWeek),
+        daysOfTheWeek: Array.from(daysOfTheWeek ?? []),
         expiresAt: Date.now() + 15 * 60 * 1000,
         name,
-        specificDates: Array.from(specificDates),
+        specificDates: Array.from(specificDates ?? []),
         timeRange,
         timeZone
       })
