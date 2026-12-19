@@ -7,7 +7,7 @@ export type SelectedTimeSlotsSlice = {
   setSelectedTimeSlots: (selectedTimeSlots: TimeSlot[]) => void;
 };
 
-export const createSelectedTimeSlotsSlice = (set, get): SelectedTimeSlotsSlice => ({
+export const createSelectedTimeSlotsSlice = (set): SelectedTimeSlotsSlice => ({
   addSelectedTimeSlots: (toAdd: TimeSlot[]) => {
     set((state) => {
       const newSelectedTimeSlots = [...state.selectedTimeSlots];

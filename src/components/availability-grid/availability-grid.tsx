@@ -2,6 +2,7 @@
 
 import { toast } from "../ui/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { isAxiosError } from "axios";
 import { parseISO } from "date-fns";
 import { useAnimate } from "framer-motion";
 import { CSSProperties, useEffect, useMemo, useRef, useState } from "react";
@@ -32,7 +33,7 @@ import { AvailabilityGridNode } from "./availability-grid-node";
 import ViewModeDragHint from "./view-mode-drag-hint";
 
 export default function AvailabilityGrid() {
-  const { availabilityType, eventId, eventResponses, sortedEventDates, sortedEventTimes } = useAvailabilityGridStore(
+  const { accountId, availabilityType, eventId, sortedEventDates, sortedEventTimes } = useAvailabilityGridStore(
     (state) => state.eventData
   );
   const [mode, setMode] = useAvailabilityGridStore(useShallow((state) => [state.mode, state.setMode]));
@@ -71,7 +72,7 @@ export default function AvailabilityGrid() {
       alias,
       availabilities,
       eventId,
-      userId: eventResponses.find((response) => response.alias === alias)?.userId
+      expectedAccountId: accountId ?? ""
     };
 
     setIsSavingAvailability(true);
@@ -90,9 +91,15 @@ export default function AvailabilityGrid() {
         icon: TOAST_ICONS.done,
         variant: "success"
       });
-    } catch {
+    } catch (error) {
+      const status = isAxiosError(error) ? error.response?.status : undefined;
       savingToast.update({
-        description: "Couldn't save. Try again.",
+        description:
+          status === 401
+            ? "Your account changed. Reopen this event."
+            : status === 409
+              ? "That name is taken. Choose another name."
+              : "Couldn't save. Try again.",
         duration: 3000,
         variant: "failure"
       });

@@ -1,45 +1,17 @@
-import axiosInstance, { AxiosRequestHeaders, AxiosResponse, InternalAxiosRequestConfig } from "axios";
+import axiosInstance, { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 
 const axios = axiosInstance.create();
 
-function camelToSnake(o: any): Record<string, any> {
-  if (typeof o !== "object" || o === null) {
-    return o;
-  }
-  if (Array.isArray(o)) {
-    return o.map((item) => camelToSnake(item));
-  }
-  return Object.keys(o).reduce(
-    (acc, key) => {
-      const snakeKey = key.replace(/[A-Z]/g, (match) => `_${match.toLowerCase()}`);
-      acc[snakeKey] = camelToSnake(o[key]);
-      return acc;
-    },
-    {} as Record<string, any>
-  );
-}
-
-function snakeToCamel(o: any): Record<string, any> {
-  if (typeof o !== "object" || o === null) {
-    return o;
-  }
-  if (Array.isArray(o)) {
-    return o.map((item) => snakeToCamel(item));
-  }
-  return Object.keys(o).reduce(
-    (acc, key) => {
-      const camelKey = key.replace(/_([a-z])/g, (match, group1) => group1.toUpperCase());
-      acc[camelKey] = snakeToCamel(o[key]);
-      return acc;
-    },
-    {} as Record<string, any>
-  );
+function mapKeys(value: unknown, rename: (name: string) => string): unknown {
+  if (Array.isArray(value)) return value.map((item) => mapKeys(item, rename));
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [rename(key), mapKeys(item, rename)]));
 }
 
 axios.interceptors.response.use(
   (response: AxiosResponse) => {
     if (response.data) {
-      response.data = snakeToCamel(response.data);
+      response.data = mapKeys(response.data, (key) => key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()));
     }
     return response;
   },
@@ -51,9 +23,8 @@ axios.interceptors.response.use(
 axios.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     if (config.data) {
-      config.data = camelToSnake(config.data);
+      config.data = mapKeys(config.data, (key) => key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`));
     }
-    config.headers = config.headers || ({} as AxiosRequestHeaders); // Add this line to ensure headers exist
     return config;
   },
   (error) => {

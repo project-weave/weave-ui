@@ -14,10 +14,8 @@ import AvailbilityGridResponseFilterButton from "./availability-grid-response-fi
 import AvailabilityResponsesCount from "./availability-responses-count";
 
 const SAVE_AVAILABILITY_BUTTON_TEXT = "Save Availability";
-const COPY_LINK = "Copy Link";
 
 export default function AvailabilityGridBottomPanel() {
-  const { eventId } = useAvailabilityGridStore((state) => state.eventData);
   const screenSize = useScreenSize();
 
   const mode = useAvailabilityGridStore((state) => state.mode);
@@ -35,7 +33,7 @@ export default function AvailabilityGridBottomPanel() {
   useEffect(() => {
     if (accordionExplicitlyClosed || totalResponseCount === 0) return;
     if (isAnyTimeSlotHovered && !accordionOpen) setAccordionOpen(true);
-  }, [accordionExplicitlyClosed, isAnyTimeSlotHovered, totalResponseCount]);
+  }, [accordionExplicitlyClosed, accordionOpen, isAnyTimeSlotHovered, totalResponseCount]);
 
   const saveUserAvailabilityButton = (
     <Button

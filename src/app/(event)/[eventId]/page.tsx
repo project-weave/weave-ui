@@ -141,7 +141,10 @@ export default function Event() {
           <AvailabilityGrid />
         </div>
       </div>
-      <SettingsIsland onCopyClick={handleCopyClick} />
+      <SettingsIsland
+        googleCalendarOrigin={data?.event.isSpecificDates ? data.googleCalendarOrigin : undefined}
+        onCopyClick={handleCopyClick}
+      />
     </div>
   );
 }

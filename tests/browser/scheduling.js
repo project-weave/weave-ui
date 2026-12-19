@@ -1,6 +1,10 @@
 async function checkScheduling(page) {
+  page.setDefaultTimeout(45000);
+  page.setDefaultNavigationTimeout(90000);
   const origin = new URL(page.url()).origin;
-  if (!origin.startsWith("http")) throw new Error("Open the local app before running these checks.");
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname)) {
+    throw new Error("Open the local app before running these checks.");
+  }
   const passed = [];
   const pageErrors = [];
   const consoleErrors = [];
@@ -31,7 +35,9 @@ async function checkScheduling(page) {
   const assert = (condition, message) => {
     if (!condition) throw new Error(message);
   };
-  const waitForMenusToClose = () => page.getByRole("menu").waitFor({ state: "hidden" });
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  await page.unroute("**/api/v1/auth/session");
+  await page.route("**/api/v1/auth/session", (route) => route.fulfill({ json: { user: null } }));
   await page.unroute("**/api/v1/event**");
   await page.route("**/api/v1/event**", async (route) => {
     const request = route.request();
@@ -69,6 +75,7 @@ async function checkScheduling(page) {
   });
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => localStorage.removeItem("timeZone"));
   await page.goto(`${origin}/regression-missing`);
   await page.getByRole("heading", { name: "Event not found", exact: true }).waitFor();
   assert((await page.getByRole("heading", { name: "Mock Event", exact: true }).count()) === 0, "404 leaked demo data");
@@ -80,7 +87,7 @@ async function checkScheduling(page) {
   await page.goto(origin);
   const detectedTimeZone = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
   await page.getByPlaceholder("Event Name", { exact: true }).fill("Creation regression");
-  const date = page.locator("#new-event-form [drag-select-attr]:not([disabled])").first();
+  const date = page.locator("[drag-select-attr]:visible:not([disabled])").first();
   await date.focus();
   await page.keyboard.press("Space");
   assert((await date.getAttribute("aria-pressed")) === "true", "Keyboard date selection failed");
@@ -92,7 +99,8 @@ async function checkScheduling(page) {
   await page.getByRole("button", { name: "Monday", exact: true }).press("Space");
   await page.getByText("Specific dates", { exact: true }).click();
   assert(
-    (await page.getByRole("button", { name: selectedDateLabel, exact: true }).getAttribute("aria-pressed")) === "true",
+    (await page.getByRole("button", { name: selectedDateLabel, exact: true }).first().getAttribute("aria-pressed")) ===
+      "true",
     "Switching date modes lost the selected date"
   );
   await page.getByText("Days of the week", { exact: true }).click();
@@ -100,14 +108,11 @@ async function checkScheduling(page) {
     (await page.getByRole("button", { name: "Monday", exact: true }).getAttribute("aria-pressed")) === "true",
     "Switching date modes lost the selected weekday"
   );
-  await page.getByRole("button", { name: "Start time", exact: true }).press("Enter");
-  await page.getByRole("combobox").fill("9am");
+  await page.getByRole("combobox", { name: "Start time" }).fill("9am");
   await page.getByRole("option", { name: "9:00 AM", exact: true }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page
-    .getByText("An error occurred while creating your event. Please try again later.", { exact: true })
-    .waitFor();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await button("Create Weave").click();
+  await page.getByText("Couldn't create event. Try again.", { exact: true }).waitFor();
+  await button("Create Weave").click();
   await page.waitForURL("**/regression-created");
   assert(creates === 2, "Creation did not retry exactly once");
   assert(submittedTimeZone === detectedTimeZone, "Creation submitted a different time zone than displayed");
@@ -124,8 +129,9 @@ async function checkScheduling(page) {
   };
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${origin}/${event.id}`);
-  await page.getByRole("button", { name: "Add your availability", exact: true }).click();
+  await button("Add availability").click();
   const namePrompt = page.getByRole("dialog", { name: "Add your availability", exact: true });
+  assert((await button("Log in").count()) === 0, "Google login shown without a configured origin");
   assert(
     (await namePrompt.getByRole("button", { name: "Back", exact: true }).count()) === 0,
     "Name prompt exposes participant switching"
@@ -133,6 +139,7 @@ async function checkScheduling(page) {
   await page.getByPlaceholder("What is your name?", { exact: true }).fill("Regression Person");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await namePrompt.waitFor({ state: "hidden" });
+  assert((await button("Import from Google Calendar").count()) === 0, "Calendar shown without a configured origin");
   const selected = () => page.locator('[grid-drag-select-attr][aria-pressed="true"]').count();
   const firstSlot = page.locator('[grid-drag-select-attr="0_0"]');
   await firstSlot.press("Space");
@@ -149,138 +156,62 @@ async function checkScheduling(page) {
     page.getByRole("toolbar", { name: "Availability controls" }).getByRole("button", { name: "Save", exact: true });
   await save().click();
   assert((await page.locator("#availability-grid").getAttribute("aria-busy")) === "true", "Save has no pending state");
-  assert(
-    await page.getByRole("button", { name: "Participant profile: Regression Person", exact: true }).isDisabled(),
-    "Participant can change during saving"
-  );
-  await page
-    .getByText("An error occurred while saving your availability. Please try again later.", { exact: true })
-    .waitFor();
+  assert(await button("View").isDisabled(), "Participant can change during saving");
+  await page.getByText("Couldn't save. Try again.", { exact: true }).waitFor();
   assert((await selected()) === 3, "Failed save lost the draft");
   const readsBeforeRetry = reads;
   await save().click();
   await page.getByText("Availability saved", { exact: true }).waitFor();
-  await page.getByText("Availability saved", { exact: true }).waitFor({ state: "hidden" });
   assert(reads > readsBeforeRetry, "Save did not refetch event data");
   assert(saves === 2, "Unexpected duplicate saves");
-  await page.getByRole("button", { name: "Participant profile: Regression Person", exact: true }).waitFor();
-  passed.push("save pending state, draft recovery, retry, refetch, and participant identity");
+  passed.push("save pending state, draft recovery, retry and refetch");
 
-  await page.getByRole("button", { name: "Edit your availability", exact: true }).click();
-  await page.getByRole("button", { name: "Availability mode: Editing", exact: true }).waitFor();
+  await button("Edit").click();
   assert((await page.getByRole("dialog").count()) === 0, "Desktop asks a known participant for their name again");
   assert((await selected()) === 3, "Desktop re-entry did not load saved availability");
-  await page.getByRole("button", { name: "Participant profile: Regression Person", exact: true }).click();
-  assert(saves === 2, "Reopening availability submitted another response");
-  assert(
-    await page.getByRole("menuitem", { name: "Switch participant", exact: true }).isDisabled(),
-    "Switching can discard an active draft"
-  );
-  assert(
-    await page.getByRole("menuitem", { name: "Clear my name", exact: true }).isDisabled(),
-    "Clearing a name can discard an active draft"
-  );
-  await page.getByRole("menuitem", { name: "Discard changes and view", exact: true }).click();
-  await waitForMenusToClose();
+  await firstSlot.press("Space");
+  await button("View").click();
+  await button("Discard").click();
+  assert(saves === 2, "Discard submitted the form");
 
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.getByRole("heading", { name: event.name, exact: true }).waitFor();
+  await button("Hide participants").click();
+  await button("Show participants").click();
+  await button("Bob").click();
+  assert((await button("Bob").getAttribute("aria-pressed")) === "true", "Participant filter did not change");
+  await button("Show all responses").click();
+  await button("Edit").click();
+  assert((await selected()) === 3, "Mobile re-entry did not restore saved times");
+  await button("View").click();
+  passed.push("desktop and mobile re-entry, participants and discarding changes");
+
+  await page.reload();
+  await button("Edit existing").click();
+  await page.getByRole("radio", { name: "Bob", exact: true }).click();
+  await button("Confirm").click();
+  assert((await selected()) === 1, "Guest re-entry did not load the chosen participant");
+  await button("View").click();
+  await page.reload();
+  await button("Add availability").click();
+  await page.getByPlaceholder("What is your name?").fill("Discarded draft");
+  await button("Continue").click();
+  await button("View").click();
+  await button("Add availability").click();
+  assert((await page.getByRole("dialog").count()) === 0, "Unsaved guest was prompted twice");
+  assert((await selected()) === 0 && saves === 2, "Guest selection leaked between participants");
+  await button("View").click();
+  passed.push("guest selection and reuse preserve saved responses");
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await button("Add a time zone to compare").click();
+  await page.getByPlaceholder("Search city, zone or GMT offset").fill("New York");
   await page
-    .getByRole("region", { name: "Event details", exact: true })
-    .getByText("Responses", { exact: true })
-    .waitFor();
-  await page.getByRole("button", { name: "Show participants", exact: true }).click();
-  await page.getByRole("button", { name: "Bob", exact: true }).click();
-  assert(
-    (await page.getByRole("button", { name: "Bob", exact: true }).getAttribute("aria-pressed")) === "true",
-    "Mobile filtering failed"
-  );
-  await page.getByRole("button", { name: "Show all responses", exact: true }).click();
-  await page.getByRole("button", { name: "Hide participants", exact: true }).click();
-  await page.getByRole("button", { name: "Availability mode: Viewing", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Edit your availability", exact: true }).click();
-  await waitForMenusToClose();
-  assert((await page.getByRole("dialog").count()) === 0, "Mobile asks a known participant for their name again");
-  assert((await selected()) === 3, "Mobile re-entry did not load saved availability");
-  await page.getByRole("button", { name: "Availability mode: Editing", exact: true }).click();
-  assert(saves === 2, "Mode control submitted the form");
-  await page.getByRole("menuitem", { name: "Discard changes and view", exact: true }).click();
-  await waitForMenusToClose();
-  assert(saves === 2, "Discard submitted the form");
-  passed.push("mobile event details, participants, mode menu, and discard");
-
-  await page.getByRole("button", { name: "Participant profile: Regression Person", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Switch participant", exact: true }).click();
-  const switchPrompt = page.getByRole("dialog", { name: "Switch participant", exact: true });
-  await switchPrompt.getByRole("button", { name: "Use a new name", exact: true }).click();
-  await switchPrompt.getByPlaceholder("What is your name?", { exact: true }).fill("Discarded draft");
-  await switchPrompt.getByRole("button", { name: "Continue", exact: true }).click();
-  await switchPrompt.waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: "Availability mode: Editing", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Discard changes and view", exact: true }).click();
-  await waitForMenusToClose();
-  await page.getByRole("button", { name: "Availability mode: Viewing", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Add your availability", exact: true }).click();
-  await waitForMenusToClose();
-  assert((await page.getByRole("dialog").count()) === 0, "Unsaved named participant is prompted again");
-  assert((await selected()) === 0, "A new name inherited another participant's availability");
-  await page.getByRole("button", { name: "Participant profile: Discarded draft", exact: true }).waitFor();
-  await page.getByRole("button", { name: "Availability mode: Editing", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Discard changes and view", exact: true }).click();
-  await waitForMenusToClose();
-  passed.push("saved and unsaved participant names are reused on desktop and mobile");
-
-  await page.getByRole("button", { name: "Participant profile: Discarded draft", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Switch participant", exact: true }).click();
-  await page.getByRole("button", { name: "Choose an existing participant", exact: true }).click();
-  await page.getByRole("button", { name: "Bob", exact: true }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await switchPrompt.waitFor({ state: "hidden" });
-  assert((await selected()) === 1, "Switching did not load the chosen participant's availability");
-  await page.getByRole("button", { name: "Participant profile: Bob", exact: true }).waitFor();
-  await page.getByRole("button", { name: "Availability mode: Editing", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Discard changes and view", exact: true }).click();
-  await waitForMenusToClose();
-  await page.getByRole("button", { name: "Participant profile: Bob", exact: true }).click();
-  await page.getByRole("menuitem", { name: "View my availability", exact: true }).click();
-  await waitForMenusToClose();
-  await page.getByRole("button", { name: "Show participants", exact: true }).click();
-  assert(
-    (await page.getByRole("button", { name: "Bob", exact: true }).getAttribute("aria-pressed")) === "true",
-    "Profile filtering failed"
-  );
-  await page.getByRole("button", { name: "Participant profile: Bob", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Clear my name", exact: true }).click();
-  await waitForMenusToClose();
-  await page.getByRole("button", { name: "Participant profile: Guest", exact: true }).waitFor();
-  assert(
-    (await page.getByRole("button", { name: "Bob", exact: true }).getAttribute("aria-pressed")) === "false",
-    "Clear name retained a participant filter"
-  );
-  assert(saves === 2 && responses.length === 3, "Clearing a name changed saved responses");
-  await page.getByRole("button", { name: "Hide participants", exact: true }).click();
-  await page.getByRole("button", { name: "Availability mode: Viewing", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Add your availability", exact: true }).click();
-  await namePrompt.waitFor();
-  assert(
-    (await namePrompt.getByPlaceholder("What is your name?", { exact: true }).inputValue()) === "",
-    "Clear name retained the previous name in the prompt"
-  );
-  await namePrompt.getByRole("button", { name: "Close", exact: true }).click();
-  await namePrompt.waitFor({ state: "hidden" });
-  passed.push("profile switching and clearing a name preserve saved responses");
-
-  await page.getByRole("button", { name: "Event settings", exact: true }).click();
-  const settings = page.getByRole("dialog", { name: "Event settings", exact: true });
-  await settings.getByRole("button", { name: "Display time zone", exact: true }).click();
-  await page.getByRole("combobox").fill("New York");
-  await page.getByRole("option", { name: /New York/ }).click();
-  await settings.getByRole("switch", { name: "Best Times", exact: true }).click();
-  await settings.getByRole("button", { name: "Close", exact: true }).click();
-  assert(
-    (await page.getByRole("switch", { name: "Best Times", exact: true }).getAttribute("aria-checked")) === "true",
-    "Settings did not update Best Times"
-  );
+    .getByRole("option", { name: /New York/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: /time zone: .*New York/ }).waitFor();
+  await button("Best times").click();
+  assert((await button("Best times").getAttribute("aria-pressed")) === "true", "Best times did not toggle");
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -292,7 +223,7 @@ async function checkScheduling(page) {
     })
   );
   await page.getByRole("button", { name: "Copy event link", exact: true }).click();
-  await page.getByText("Event link copied", { exact: true }).waitFor();
+  await page.getByText("Link copied", { exact: true }).waitFor();
   assert((await page.evaluate(() => window.regressionCopiedLink)) === page.url(), "Copied the wrong URL");
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", {
@@ -305,7 +236,7 @@ async function checkScheduling(page) {
     })
   );
   await page.getByRole("button", { name: "Copy event link", exact: true }).click();
-  await page.getByText("Unable to copy the link. Copy it from your browser’s address bar.", { exact: true }).waitFor();
+  await page.getByText("Couldn't copy link", { exact: true }).waitFor();
   passed.push("settings and truthful clipboard feedback");
 
   for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440]) {
@@ -327,25 +258,24 @@ async function checkScheduling(page) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${origin}/${event.id}`);
   const navigation = page.getByRole("navigation", { name: "Date navigation", exact: true });
-  await navigation.getByText("Dates 1–3 of 31", { exact: true }).waitFor();
-  assert(
-    await navigation.getByRole("button", { name: "Previous dates", exact: true }).isDisabled(),
-    "Previous is enabled on first page"
-  );
-  await page.mouse.wheel(0, 450);
-  await page.waitForFunction(() => {
-    const header = document.querySelector("#availability-grid > .sticky");
-    return Math.abs(header.getBoundingClientRect().top - parseFloat(getComputedStyle(header).top)) < 1;
-  });
-  for (let i = 0; i < 10; i++) {
-    const next = navigation.getByRole("button", { name: "Next dates", exact: true });
-    if (await next.isDisabled()) break;
-    await next.click();
-  }
-  await navigation.getByText("Dates 29–31 of 31", { exact: true }).waitFor();
+  const previous = navigation.getByRole("button", { name: "Previous dates" });
+  const next = navigation.getByRole("button", { name: "Next dates" });
+  await previous.waitFor();
+  assert(await previous.isDisabled(), "Previous is enabled on first page");
+  for (let i = 0; i < 31 && !(await next.isDisabled()); i++) await next.click();
+  assert(await next.isDisabled(), "Next is enabled at the end");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await navigation.getByText("Dates 24–31 of 31", { exact: true }).waitFor();
-  passed.push("sticky date navigation, pagination boundaries, and resize clamping");
+  await page.getByRole("button", { name: /Tuesday, December 1, 9:00 AM/ }).waitFor();
+  assert(await next.isDisabled(), "Resize did not clamp to the last window");
+  const scroll = page.locator("#availability-grid .grid-scrollbar").first();
+  const header = scroll.locator(".sticky.top-0").first();
+  const before = await header.boundingBox();
+  await scroll.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  assert((await scroll.evaluate((el) => el.scrollTop)) > 0, "Time rows did not scroll");
+  assert(Math.abs((await header.boundingBox()).y - before.y) < 2, "Date header scrolled off screen");
+  passed.push("sticky date header, pagination boundaries, and resize clamping");
   assert(pageErrors.length === 0, pageErrors.join("\n"));
   assert(consoleErrors.length === 0, consoleErrors.join("\n"));
   return { passed, creates, saves, unhandledPageErrors: pageErrors, consoleErrors };

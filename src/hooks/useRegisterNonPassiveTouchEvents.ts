@@ -30,5 +30,5 @@ export default function useRegisterNonPassiveTouchEvents({
       if (onTouchEnd) currentRef.removeEventListener("touchend", onTouchEnd);
       if (onTouchCancel) currentRef.removeEventListener("touchcancel", onTouchCancel);
     };
-  }, [onTouchStart, onTouchMove, onTouchEnd, onTouchCancel]);
+  }, [onTouchStart, onTouchMove, onTouchEnd, onTouchCancel, ref]);
 }

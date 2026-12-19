@@ -9,16 +9,16 @@ export interface UpdateAvailabilityRequest {
   alias: string;
   availabilities: TimeSlot[];
   eventId: string;
-  userId?: string;
+  expectedAccountId: string;
 }
 
 async function updateAvailability({
   alias,
   availabilities,
   eventId,
-  userId
+  expectedAccountId
 }: UpdateAvailabilityRequest): Promise<void> {
-  await axios.post(`/api/v1/event/${eventId}/availability`, { alias, availabilities, ...(userId ? { userId } : {}) });
+  await axios.post(`/api/v1/event/${eventId}/availability`, { alias, availabilities, expectedAccountId });
 }
 
 function useUpdateAvailability() {
@@ -42,16 +42,16 @@ function useUpdateAvailability() {
       queryClient.setQueryData<GetEventResponse>(["event", data.eventId], (prevEventData) => {
         if (!prevEventData) return prevEventData;
         let updatedResponses: EventResponse[] = [];
-        const prevResonse = prevEventData.responses.find((response) => response.alias === data.alias);
+        const previousResponse = prevEventData.responses.find((response) => response.alias === data.alias);
 
-        // TODO: fix userID
         const newResponse: EventResponse = {
           alias: data.alias,
           availabilities: data.availabilities,
-          userId: prevResonse?.userId ?? ""
+          isAccount: !!data.expectedAccountId,
+          isMine: !!data.expectedAccountId
         };
 
-        if (prevResonse === undefined) {
+        if (previousResponse === undefined) {
           updatedResponses = [...prevEventData.responses, newResponse];
         } else {
           updatedResponses = prevEventData.responses.map((response) => {

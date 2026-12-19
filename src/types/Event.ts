@@ -91,12 +91,12 @@ export const EventFormSchema = z
 export interface EventResponse {
   alias: string;
   availabilities: TimeSlot[];
-  userId: string;
+  isAccount?: boolean;
+  isMine?: boolean;
 }
 
 export const EventResponseSchema = z.object({
   alias: z.string().min(1, "User name must be at least 1 character long."),
   availabilities: z.array(TimeSlotSchema)
-  // TODO: add userId
   // TODO: add flag to determine if it's new entry or edit to prevent overriding
 });

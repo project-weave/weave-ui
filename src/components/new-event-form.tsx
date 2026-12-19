@@ -28,6 +28,7 @@ import { cn } from "@/utils/cn";
 import { formatEventDateRange } from "@/utils/date";
 import { markEventJustCreated } from "@/utils/justCreatedEvent";
 import { EASE_OUT, SLIDE_DURATION_S } from "@/utils/motion";
+import { BEFORE_LOGIN, saveNewEventDraft, takeNewEventDraft } from "@/utils/newEventDraft";
 import { getTimeZoneOption, isSupportedTimeZone } from "@/utils/timeZone";
 
 import EventDateCalendar from "./no-ssr-event-date-calendar";
@@ -105,11 +106,29 @@ export default function NewEventForm({ editing }: NewEventFormProps = {}) {
     resolver: zodResolver(EventFormSchema)
   });
 
-  // a new event starts in the visitor's own time zone; an edited one keeps its own
+  // Preserve a partially completed poll across the trip to Google, including cancelled logins.
+  const initialized = useRef(false);
   useEffect(() => {
     if (editedEvent) return;
-    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (isSupportedTimeZone(detected)) form.setValue("timeZone", detected);
+    if (!initialized.current) {
+      initialized.current = true;
+      const draft = takeNewEventDraft();
+      if (draft) {
+        form.reset(draft);
+        setSelectedDates(draft.specificDates);
+        setSelectedDaysOfWeek(draft.daysOfTheWeek);
+        const first = Array.from(draft.specificDates).sort()[0];
+        if (first) setCurrentCalendarMonth(format(parseISO(first), MONTH_FORMAT));
+      } else {
+        const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (isSupportedTimeZone(detected)) form.setValue("timeZone", detected);
+      }
+    }
+    function retainDraft(event: globalThis.Event) {
+      if (!saveNewEventDraft(form.getValues())) event.preventDefault();
+    }
+    window.addEventListener(BEFORE_LOGIN, retainDraft);
+    return () => window.removeEventListener(BEFORE_LOGIN, retainDraft);
   }, [editedEvent, form]);
 
   // custom validation for form
@@ -444,7 +463,7 @@ export default function NewEventForm({ editing }: NewEventFormProps = {}) {
           size="large"
         />
         <div className="text-red-600 ml-3 h-2 whitespace-nowrap text-2xs font-medium">
-          {form.formState.errors.specificDates?.message}
+          {form.formState.errors.daysOfTheWeek?.message}
         </div>
       </>
     );

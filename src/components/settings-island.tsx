@@ -24,6 +24,7 @@ import { EASE_OUT, SLIDE_DURATION_S } from "@/utils/motion";
 import BestTimesAvailableSwitch from "./availability-grid/best-times-available-switch";
 import EditAvailabilityDialog from "./availability-grid/dialog/edit-availability-dialog";
 import EditExistingAvailabilityDialog from "./availability-grid/dialog/edit-existing-availability-dialog";
+import GoogleCalendarImport from "./availability-grid/dialog/google-calendar-import";
 
 // true when the slots picked in edit mode differ from what the user last saved
 function hasUnsavedChanges() {
@@ -49,6 +50,7 @@ function submitAvailability() {
 }
 
 interface SettingsIslandProps {
+  googleCalendarOrigin?: string;
   // resolves to true when the link was copied
   onCopyClick?: () => Promise<boolean>;
 }
@@ -63,7 +65,8 @@ const MODE_ICON_STROKE = 1.3;
 // how long the copy button stays green with a check after copying
 const COPIED_FEEDBACK_MS = 1500;
 
-export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
+export function SettingsIsland({ googleCalendarOrigin, onCopyClick }: SettingsIslandProps) {
+  const eventId = useAvailabilityGridStore((state) => state.eventData.eventId);
   const mode = useAvailabilityGridStore((state) => state.mode);
   const editing = isEditMode(mode);
   const isSaving = useAvailabilityGridStore((state) => state.isSavingAvailability);
@@ -76,7 +79,9 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
   // afterwards the control becomes a toggle between viewing and editing.
   const hasStarted = editing || hasSavedAvailability;
 
-  const hasParticipants = useAvailabilityGridStore((state) => state.eventData.allParticipants.length > 0);
+  const canEditGuest = useAvailabilityGridStore(
+    ({ eventData }) => !eventData.accountId && eventData.eventResponses.some((response) => !response.isAccount)
+  );
   const [editExistingOpen, setEditExistingOpen] = useState(false);
   const [unsavedPromptOpen, setUnsavedPromptOpen] = useState(false);
   const [unseenDatesPromptOpen, setUnseenDatesPromptOpen] = useState(false);
@@ -203,6 +208,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                   transition={{ duration: reduceMotion ? 0 : SLIDE_DURATION_S, ease: EASE_OUT }}
                 />
                 <Button
+                  aria-label="View"
                   aria-pressed={!editing}
                   className={cn(
                     "relative h-10 gap-1.5 rounded-[5px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
@@ -219,6 +225,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                   <span className="hidden xs:inline">View</span>
                 </Button>
                 <Button
+                  aria-label="Edit"
                   aria-pressed={editing}
                   className={cn(
                     "relative h-10 gap-1.5 rounded-[5px] bg-transparent px-3 text-sm text-black hover:bg-black/5 focus-visible:ring-inset focus-visible:ring-offset-0",
@@ -254,9 +261,8 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
                     Add<span className="hidden min-[370px]:inline"> availability</span>
                   </span>
                 </Button>
-                {/* Without accounts, refreshing forgets who you are: this lets someone pick their name and edit
-                    what they saved. Grey like Best times and Copy link. */}
-                {hasParticipants && (
+                {/* Guests can pick a guest name. Account responses require their owner's session. */}
+                {canEditGuest && (
                   <Button
                     className={cn(
                       "h-10 shrink-0 rounded-[8px] px-3 text-sm text-black hover:bg-light-gray min-[400px]:px-4",
@@ -273,6 +279,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
               </>
             )}
 
+            <GoogleCalendarImport editing={editing} isSaving={isSaving} key={eventId} origin={googleCalendarOrigin} />
             {editing ? (
               <Button
                 className={cn(

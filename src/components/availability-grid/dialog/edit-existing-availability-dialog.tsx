@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -20,14 +21,15 @@ type EditExistingAvailabilityDialogProps = {
   open: boolean;
 };
 
-/**
- * Without accounts, someone coming back to an event (or refreshing) picks whose availability they're editing:
- * the participants as grey pills, laid out like the event's left column. Picking one turns it purple and
- * enables Confirm, which opens that person's availability for editing. Not secure, but the way to do it until
- * there are accounts.
- */
 export default function EditExistingAvailabilityDialog({ onOpenChange, open }: EditExistingAvailabilityDialogProps) {
-  const participants = useAvailabilityGridStore((state) => state.eventData.allParticipants);
+  const participants = useAvailabilityGridStore(
+    useShallow(({ eventData }) =>
+      eventData.eventResponses
+        .filter(({ isAccount }) => !isAccount)
+        .map(({ alias }) => alias)
+        .sort((a, b) => a.localeCompare(b))
+    )
+  );
   const setUserGridState = useAvailabilityGridStore((state) => state.setUserGridState);
   const [selected, setSelected] = useState<null | string>(null);
 
@@ -52,7 +54,7 @@ export default function EditExistingAvailabilityDialog({ onOpenChange, open }: E
         <DialogHeader>
           <DialogTitle>Edit existing availability</DialogTitle>
           <DialogDescription className="text-sm text-text-light">
-            Choose whose availability you&apos;re editing.
+            Choose your guest name. Log in to edit a response saved with your account.
           </DialogDescription>
         </DialogHeader>
         {/* same pills and wrapping as the participant list in the event's left column */}
