@@ -5,6 +5,7 @@ import axios from "@/utils/axios";
 
 export interface GetEventResponse {
   event: Event;
+  googleCalendarOrigin?: string;
   responses: EventResponse[];
 }
 
