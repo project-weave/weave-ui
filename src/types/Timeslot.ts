@@ -10,7 +10,7 @@ export const EventDateSchema = z.string().refine(
     return isValid(parsedTime);
   },
   {
-    message: `Invalid date format. Expacted format is ${EVENT_DATE_FORMAT}`
+    message: `Invalid date format. Expected format is ${EVENT_DATE_FORMAT}`
   }
 );
 
@@ -34,7 +34,7 @@ export const EventTimeSchema = z.string().refine(
     return isValid(parsedTime);
   },
   {
-    message: `Invalid date format. Expacted format is ${EVENT_DATE_FORMAT}`
+    message: `Invalid time format. Expected format is ${EVENT_TIME_FORMAT}`
   }
 );
 
@@ -48,7 +48,7 @@ export const TimeSlotSchema = z.string().refine(
     return isValid(parsedTime);
   },
   {
-    message: `Invalid timeslot format. Expacted format is ${TIME_SLOT_FORMAT}`
+    message: `Invalid timeslot format. Expected format is ${TIME_SLOT_FORMAT}`
   }
 );
 

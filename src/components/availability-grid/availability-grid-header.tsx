@@ -7,7 +7,7 @@ import { cn } from "@/utils/cn";
 
 type AvailabilityGridHeaderProps = {
   // the grid's sideways scroll area, which the scroll line follows and moves
-  scrollerRef: RefObject<HTMLElement>;
+  scrollerRef: RefObject<HTMLElement | null>;
 };
 
 export default function AvailabilityGridHeader({ scrollerRef }: AvailabilityGridHeaderProps) {
@@ -66,7 +66,7 @@ type DatePositionIndicatorProps = {
   firstVisible: number;
   numDays: number;
   onSelect: (column: number) => void;
-  scrollerRef: RefObject<HTMLElement>;
+  scrollerRef: RefObject<HTMLElement | null>;
   visibleCount: number;
 };
 
@@ -137,7 +137,7 @@ const MIN_THUMB_PX = 12;
 type DateScrollLineProps = {
   firstVisible: number;
   numDays: number;
-  scrollerRef: RefObject<HTMLElement>;
+  scrollerRef: RefObject<HTMLElement | null>;
   visibleCount: number;
 };
 

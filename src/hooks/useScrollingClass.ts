@@ -8,7 +8,7 @@ const SCROLL_IDLE_MS = 700;
  * scrollbar only while scrolling) and calls `onScrollStart` once at the start of each scroll.
  */
 export default function useScrollingClass<T extends HTMLElement>(
-  ref: RefObject<T>,
+  ref: RefObject<null | T>,
   onScrollStart?: () => void,
   // pass the open state for elements that only exist sometimes (e.g. dropdown lists) so it re-attaches
   active = true

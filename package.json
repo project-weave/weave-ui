@@ -7,9 +7,9 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next lint --no-cache && next build",
+    "build": "eslint src --ext .js,.jsx,.ts,.tsx && next build",
     "start": "next start",
-    "lint": "next lint --fix",
+    "lint": "eslint src --ext .js,.jsx,.ts,.tsx --fix",
     "tsc": "tsc",
     "test": "node --test tests/*.test.cjs"
   },
@@ -22,7 +22,7 @@
     "*.{js,jsx,ts,tsx}": "npm run lint"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.9.0",
+    "@hookform/resolvers": "^5.9.2",
     "@radix-ui/react-checkbox": "^1.0.4",
     "@radix-ui/react-dialog": "^1.0.5",
     "@radix-ui/react-dropdown-menu": "^2.0.6",
@@ -38,24 +38,23 @@
     "@tanstack/react-query-devtools": "^5.29.2",
     "@types/lodash.debounce": "^4.0.9",
     "@types/node": "^20.11.7",
-    "@types/react": "18.2.21",
-    "@types/react-dom": "18.2.7",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/react-window": "^1.8.8",
     "@vercel/analytics": "^1.2.2",
     "autoprefixer": "10.4.15",
     "axios": "^1.6.8",
     "class-variance-authority": "^0.7.0",
-    "cmdk": "^0.2.1",
+    "cmdk": "^1.1.1",
     "date-fns": "^2.30.0",
     "date-fns-tz": "^2.0.0",
-    "eslint-config-next": "^14.2.14",
-    "framer-motion": "^10.16.5",
+    "framer-motion": "^12.43.0",
     "lodash.debounce": "^4.0.8",
-    "lucide-react": "^0.277.0",
-    "next": "^14.2.14",
-    "postcss": "^8.4.40",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "lucide-react": "^0.552.0",
+    "next": "^15.5.31",
+    "postcss": "^8.5.35",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-hook-form": "^7.53.0",
     "react-responsive": "^10.0.0",
     "react-window": "^1.8.10",
@@ -63,7 +62,7 @@
     "tailwind-scrollbar": "^3.1.0",
     "tailwindcss": "3.3.3",
     "tailwindcss-animate": "^1.0.7",
-    "zod": "^3.23.8",
+    "zod": "^4.6.7",
     "zustand": "^4.4.6"
   },
   "devDependencies": {
@@ -76,6 +75,7 @@
     "@typescript-eslint/eslint-plugin": "^6.10.0",
     "@typescript-eslint/parser": "^6.21.0",
     "eslint": "^8.57.0",
+    "eslint-config-next": "^15.5.31",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-jsx-a11y": "^6.8.0",
     "eslint-plugin-perfectionist": "^2.11.0",
@@ -87,5 +87,14 @@
     "prettier-plugin-tailwindcss": "^0.4.1",
     "typescript": "^5.5.4",
     "typescript-eslint": "^8.0.1"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    },
+    "@commitlint/is-ignored": {
+      "semver": "7.8.6"
+    },
+    "minimatch@9.0.3": "9.0.9"
   }
 }

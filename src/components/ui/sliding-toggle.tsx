@@ -84,7 +84,9 @@ export default function SlidingToggle<T extends number | string>({
             disabled={disabled}
             key={String(option.value)}
             onClick={() => !isSelected && onChange(option.value)}
-            ref={(element) => (optionRefs.current[index] = element)}
+            ref={(element) => {
+              optionRefs.current[index] = element;
+            }}
             role="radio"
             type="button"
           >

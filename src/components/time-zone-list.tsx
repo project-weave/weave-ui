@@ -3,7 +3,7 @@
 import { Check, History } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import useScrollingClass from "@/hooks/useScrollingClass";
 import { cn } from "@/utils/cn";
 import {
@@ -86,7 +86,9 @@ export default function TimeZoneList({ disabledTimeZones = [], eventTimeZone, on
   }, [selected]);
 
   function filter(value: string, query: string) {
-    const option = optionsByValue.get(value.replace(RECENT_PREFIX, "").replace(POPULAR_PREFIX, ""));
+    // cmdk preserves the case of IDs such as America/New_York.
+    const key = value.toLowerCase().replace(RECENT_PREFIX, "").replace(POPULAR_PREFIX, "");
+    const option = optionsByValue.get(key);
     if (!option) return 0;
     // cmdk sorts by this score: abbreviations first, then names and cities starting with what was typed
     return scoreTimeZone(option, query) / 3;
@@ -112,6 +114,7 @@ export default function TimeZoneList({ disabledTimeZones = [], eventTimeZone, on
           isDisabled && "cursor-default opacity-50 aria-selected:bg-transparent hover:bg-transparent"
         )}
         data-zone={group === "all" ? option.value : undefined}
+        disabled={isDisabled}
         key={prefix + option.value}
         onSelect={() => !isDisabled && choose(option.value)}
         value={prefix + option.value}
@@ -159,7 +162,7 @@ export default function TimeZoneList({ disabledTimeZones = [], eventTimeZone, on
         placeholder="Search city, zone or GMT offset"
         value={search}
       />
-      <div className="grid-scrollbar max-h-[min(18rem,45dvh)] overflow-y-auto py-1" ref={listRef}>
+      <CommandList className="grid-scrollbar max-h-[min(18rem,45dvh)] overflow-y-auto py-1" ref={listRef}>
         <CommandEmpty className="m-2 rounded-[5px] bg-input py-1.5 text-center text-xs">
           No time zones found
         </CommandEmpty>
@@ -175,7 +178,7 @@ export default function TimeZoneList({ disabledTimeZones = [], eventTimeZone, on
         <CommandGroup heading={isSearching ? undefined : "All time zones"}>
           {allOptions.map((option) => renderOption(option, "all"))}
         </CommandGroup>
-      </div>
+      </CommandList>
     </Command>
   );
 }

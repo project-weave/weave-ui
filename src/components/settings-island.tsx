@@ -81,7 +81,7 @@ export function SettingsIsland({ onCopyClick }: SettingsIslandProps) {
   const [unsavedPromptOpen, setUnsavedPromptOpen] = useState(false);
   const [unseenDatesPromptOpen, setUnseenDatesPromptOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(copiedTimeoutRef.current), []);
 
   async function onCopy() {

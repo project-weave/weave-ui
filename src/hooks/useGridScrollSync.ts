@@ -8,7 +8,7 @@ import useAvailabilityGridStore from "@/store/availabilityGridStore";
  * - changing the column from elsewhere (arrows, mini calendar, best times) smoothly scrolls the grid there
  * It also records the furthest date column that has been on screen, so saving can tell whether every date was seen.
  */
-export default function useGridScrollSync(scrollerRef: RefObject<HTMLElement>, columnWidth: number) {
+export default function useGridScrollSync(scrollerRef: RefObject<HTMLElement | null>, columnWidth: number) {
   const leftMostColumnInView = useAvailabilityGridStore((state) => state.leftMostColumnInView);
   const viewWindowSize = useAvailabilityGridStore((state) => state.availabilityGridViewWindowSize);
   // the column index most recently derived from the scroll position itself

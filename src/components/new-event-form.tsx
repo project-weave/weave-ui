@@ -78,7 +78,7 @@ export default function NewEventForm({ editing }: NewEventFormProps = {}) {
   const specificDatesPickerRef = useRef<HTMLDivElement>(null);
   const daysOfWeekPickerRef = useRef<HTMLDivElement>(null);
 
-  const form = useForm<EventForm>({
+  const form = useForm({
     defaultValues: editedEvent
       ? {
           availabilityType: editedEvent.isSpecificDates
