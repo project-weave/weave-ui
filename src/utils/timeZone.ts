@@ -179,6 +179,40 @@ export function getAllTimeZoneOptions(): TimeZoneOption[] {
   return allTimeZoneOptions;
 }
 
+// Keep the existing on-disk format, but never hydrate participants or drafts from local storage.
+const GRID_TIME_ZONES_KEY = "timeZone";
+
+export function loadGridTimeZones(limit: number): { extraTimeZones: string[]; selectedTimeZone: string } {
+  const defaults = { extraTimeZones: [], selectedTimeZone: "" };
+  if (typeof window === "undefined") return defaults;
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(GRID_TIME_ZONES_KEY) ?? "null")?.state;
+    const validZone = (value: unknown): value is string => typeof value === "string" && isSupportedTimeZone(value);
+    const selectedTimeZone = validZone(stored?.timeZone) ? stored.timeZone : "";
+    const extras = new Set<string>();
+    if (Array.isArray(stored?.extraTimeZones)) {
+      for (const zone of stored.extraTimeZones) {
+        if (extras.size >= limit - 1) break;
+        if (zone !== selectedTimeZone && validZone(zone)) extras.add(zone);
+      }
+    }
+    return { extraTimeZones: Array.from(extras), selectedTimeZone };
+  } catch {
+    return defaults;
+  }
+}
+
+export function saveGridTimeZones(timeZone: string, extraTimeZones: string[]) {
+  try {
+    window.localStorage.setItem(
+      GRID_TIME_ZONES_KEY,
+      JSON.stringify({ state: { extraTimeZones, timeZone }, version: 0 })
+    );
+  } catch {
+    // A blocked or full browser store must not interrupt editing or a Calendar import.
+  }
+}
+
 // ---- recently picked time zones (this browser only) ----
 const RECENT_TIME_ZONES_KEY = "recentTimeZones";
 const MAX_RECENT_TIME_ZONES = 4;

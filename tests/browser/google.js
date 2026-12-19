@@ -163,6 +163,32 @@ async function checkGoogle(page) {
     await button("Log out").click();
     await page.waitForURL(origin + "/");
     passed.push("mobile login, logout, guest protection and account isolation");
+
+    const restricted = await page.context().newPage();
+    restricted.setDefaultTimeout(45000);
+    restricted.on("pageerror", onPageError);
+    try {
+      await restricted.addInitScript(() => {
+        Storage.prototype.setItem = () => {
+          throw new DOMException("Storage full", "QuotaExceededError");
+        };
+      });
+      await restricted.goto(url, { waitUntil: "domcontentloaded" });
+      const click = (name) => restricted.getByRole("button", { name, exact: true }).click();
+      await click("Add availability");
+      await restricted.getByRole("dialog").getByRole("textbox").fill("Offline guest");
+      await click("Continue");
+      const first = restricted.locator('[grid-drag-select-attr="0_0"]');
+      await first.click();
+      await click("Import from Google Calendar");
+      await click("Continue to Google");
+      await restricted.getByText(/Allow browser storage and cookies/).waitFor();
+      await click("Cancel");
+      assert(restricted.url() === url && (await first.getAttribute("aria-pressed")) === "true", "Storage lost a pick");
+      passed.push("manual edits survive unavailable browser storage");
+    } finally {
+      await restricted.close();
+    }
     assert(errors.length === 0, errors.join("\n"));
     return { passed, writes: writes.length };
   } finally {
