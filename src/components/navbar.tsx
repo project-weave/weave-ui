@@ -4,7 +4,7 @@ import { ChevronDown, Menu, Plus, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { GoogleLogin, useLoginResult } from "@/components/google-login";
 import ParticipantAvatar from "@/components/participant-avatar";
@@ -32,6 +32,12 @@ const MENU_ITEM =
  */
 export default function NavBar() {
   const pathname = usePathname();
+  // Reset popovers during navigation. A delayed close from the previous page
+  // can otherwise dismiss a menu the user has just opened on the new page.
+  return <Navigation key={pathname} pathname={pathname} />;
+}
+
+function Navigation({ pathname }: { pathname: string }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const isHome = pathname === "/";
@@ -72,9 +78,6 @@ export default function NavBar() {
     setMenuOpen(false);
     setLoginOpen(true);
   }
-
-  // close the phone menu when the page changes
-  useEffect(() => setMenuOpen(false), [pathname]);
 
   function comingSoon() {
     setMenuOpen(false);
