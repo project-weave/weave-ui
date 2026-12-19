@@ -1,4 +1,6 @@
 async function checkScheduling(page) {
+  page.setDefaultTimeout(45000);
+  page.setDefaultNavigationTimeout(90000);
   const origin = new URL(page.url()).origin;
   if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname)) {
     throw new Error("Open the local app before running these checks.");

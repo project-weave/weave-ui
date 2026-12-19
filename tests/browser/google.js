@@ -189,6 +189,35 @@ async function checkGoogle(page) {
     } finally {
       await restricted.close();
     }
+
+    await page.setViewportSize({ width: 1280, height: 820 });
+    const weeklyName = "Weekly " + name;
+    await nameInput.fill(weeklyName);
+    await page.getByText("Days of the week", { exact: true }).click();
+    await button("Wednesday").first().click();
+    await login("Sign in as Bo");
+    await button("Account menu").waitFor();
+    await page.getByRole("button", { name: "Wednesday", exact: true, pressed: true }).first().waitFor();
+    assert((await nameInput.inputValue()) === weeklyName, "Login lost the weekday poll");
+    await button("Create Weave").click();
+    await page.getByRole("heading", { name: weeklyName, exact: true }).waitFor();
+    await button("Add availability").click();
+    await button("Continue").click();
+    await button("View").waitFor();
+    assert((await calendar.count()) === 0, "Calendar offered for a poll without specific dates");
+    await button("View").click();
+    await button("Account menu").click();
+    await link("My Weaves").click();
+    const weekly = page.getByRole("link").filter({ hasText: weeklyName });
+    await weekly.waitFor();
+    const summary = await weekly.innerText();
+    assert(summary.includes("Wednesday") && !summary.includes("Responded"), "Wrong weekday history");
+    await button("Account menu").click();
+    await button("Log out").click();
+    await page.waitForURL(origin + "/");
+    const history = await page.request.get(origin + "/api/v1/account/events");
+    assert(history.status() === 401, "Logout left private history accessible");
+    passed.push("weekday draft, login without Calendar, creator-only history and revocation");
     assert(errors.length === 0, errors.join("\n"));
     return { passed, writes: writes.length };
   } finally {

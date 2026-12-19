@@ -463,7 +463,7 @@ export default function NewEventForm({ editing }: NewEventFormProps = {}) {
           size="large"
         />
         <div className="text-red-600 ml-3 h-2 whitespace-nowrap text-2xs font-medium">
-          {form.formState.errors.specificDates?.message}
+          {form.formState.errors.daysOfTheWeek?.message}
         </div>
       </>
     );
