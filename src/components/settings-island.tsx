@@ -79,7 +79,9 @@ export function SettingsIsland({ googleCalendarOrigin, onCopyClick }: SettingsIs
   // afterwards the control becomes a toggle between viewing and editing.
   const hasStarted = editing || hasSavedAvailability;
 
-  const hasParticipants = useAvailabilityGridStore((state) => state.eventData.allParticipants.length > 0);
+  const canEditGuest = useAvailabilityGridStore(
+    ({ eventData }) => !eventData.accountId && eventData.eventResponses.some((response) => !response.isAccount)
+  );
   const [editExistingOpen, setEditExistingOpen] = useState(false);
   const [unsavedPromptOpen, setUnsavedPromptOpen] = useState(false);
   const [unseenDatesPromptOpen, setUnseenDatesPromptOpen] = useState(false);
@@ -259,9 +261,8 @@ export function SettingsIsland({ googleCalendarOrigin, onCopyClick }: SettingsIs
                     Add<span className="hidden min-[370px]:inline"> availability</span>
                   </span>
                 </Button>
-                {/* Without accounts, refreshing forgets who you are: this lets someone pick their name and edit
-                    what they saved. Grey like Best times and Copy link. */}
-                {hasParticipants && (
+                {/* Guests can pick a guest name. Account responses require their owner's session. */}
+                {canEditGuest && (
                   <Button
                     className={cn(
                       "h-10 shrink-0 rounded-[8px] px-3 text-sm text-black hover:bg-light-gray min-[400px]:px-4",

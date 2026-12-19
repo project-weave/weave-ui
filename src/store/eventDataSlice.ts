@@ -7,6 +7,7 @@ import { EVENT_TIME_FORMAT, EventDate, EventTime, getTimeSlot, TimeSlot } from "
 export const TIME_SLOT_INTERVAL_MINUTES = 30;
 
 export type EventData = {
+  accountId?: string;
   allParticipants: string[];
   availabilityType: AvailabilityType;
   eventId: string;
@@ -37,7 +38,7 @@ export const createEventDataSlice = (set, get): EventDataSlice => ({
   },
   setEventData: (data: GetEventResponse) => {
     if (!data) return;
-    const { event, responses } = data;
+    const { accountId, event, responses } = data;
     const availabilityType = event.isSpecificDates ? AvailabilityType.SPECIFIC_DATES : AvailabilityType.DAYS_OF_WEEK;
 
     const sortedEventTimes: EventTime[] = [];
@@ -58,14 +59,11 @@ export const createEventDataSlice = (set, get): EventDataSlice => ({
       return parseISO(date1).getTime() - parseISO(date2).getTime();
     });
 
-    // TODO: use user_id as well when logged in users functionality is implemented
-
     const allParticipants = responses
       .map((response) => response.alias)
       .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 
     const timeSlotsToParticipants: Record<TimeSlot, string[]> = {};
-    // TODO: use user_id as well when logged in users functionality is implemented
     responses.forEach(({ alias, availabilities }) => {
       (availabilities || []).forEach((timeSlot) => {
         if (timeSlotsToParticipants[timeSlot] === undefined) {
@@ -76,6 +74,7 @@ export const createEventDataSlice = (set, get): EventDataSlice => ({
     });
 
     const eventData = {
+      accountId,
       allParticipants: allParticipants,
       availabilityType,
       eventId: event.id,
@@ -87,8 +86,9 @@ export const createEventDataSlice = (set, get): EventDataSlice => ({
       timeZone: event.timeZone
     } as EventData;
 
-    return set({
-      eventData
-    });
+    // A session change in another tab must not transfer a draft to the next account.
+    if (get().eventData.accountId !== accountId) get().clearUser();
+    const mine = accountId && responses.find((response) => response.isMine);
+    return set({ eventData, ...(mine && !get().user ? { user: mine.alias } : {}) });
   }
 });

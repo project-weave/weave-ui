@@ -1,8 +1,8 @@
 import type { EventData } from "@/store/eventDataSlice";
 import type { TimeSlot } from "@/types/Timeslot";
 
-type CalendarGrid = Pick<EventData, "eventId" | "sortedEventDates" | "sortedEventTimes">;
-type Draft = { column: number; selectedTimeSlots: TimeSlot[]; user: string };
+type CalendarGrid = Pick<EventData, "accountId" | "eventId" | "sortedEventDates" | "sortedEventTimes">;
+type Draft = { accountId?: string; column: number; selectedTimeSlots: TimeSlot[]; user: string };
 
 // Keep manual edits only in the tab making the round trip. Google credentials
 // and the private preview never go into browser storage.
@@ -37,6 +37,7 @@ export function takeCalendarDraft(grid: CalendarGrid): Draft | null {
     const draft = JSON.parse(stored);
     if (draft.eventId !== grid.eventId) return null;
     sessionStorage.removeItem(DRAFT_KEY);
+    if (draft.accountId !== grid.accountId) return null;
     if (!Number.isFinite(draft.expiresAt) || draft.expiresAt <= Date.now()) return null;
     if (typeof draft.user !== "string" || !draft.user.trim() || !Number.isInteger(draft.column)) return null;
     const selectedTimeSlots = readCalendarSlots(draft.selectedTimeSlots, grid);

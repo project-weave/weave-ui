@@ -5,6 +5,7 @@ import ParticipantAvatar from "@/components/participant-avatar";
 import { Button } from "@/components/ui/button";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { useSession } from "@/hooks/requests/useSession";
 import useAvailabilityGridStore from "@/store/availabilityGridStore";
 import { cn } from "@/utils/cn";
 
@@ -28,9 +29,14 @@ export default function EditAvailabilityForm({
   onCancel?: () => void;
   onComplete?: () => void;
 }) {
+  const { data: session } = useSession();
+  const accountId = useAvailabilityGridStore((state) => state.eventData.accountId);
+  const allUserNames = useAvailabilityGridStore((state) => state.eventData.allParticipants);
+  const firstName = accountId && session?.user?.id === accountId ? session.user.firstName : "";
+  const suggestedName = allUserNames.some((name) => name.toLowerCase() === firstName.toLowerCase()) ? "" : firstName;
   const form = useForm<EditAvailabiltyFormType>({
     defaultValues: {
-      enteredUserName: "",
+      enteredUserName: suggestedName,
       isEnterNewAvailability: mode === "add-new",
       selectedUserName: ""
     },
@@ -63,7 +69,6 @@ export default function EditAvailabilityForm({
   }, [form, isEnterNewAvailability]);
 
   const isSubmitAttempted = useRef(false);
-  const allUserNames = useAvailabilityGridStore((state) => state.eventData.allParticipants);
   const setUserGridState = useAvailabilityGridStore((state) => state.setUserGridState);
 
   const nameInput = (

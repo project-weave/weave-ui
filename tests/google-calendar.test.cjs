@@ -102,3 +102,28 @@ test("expired, invalid or inaccessible drafts do not overwrite a selection", (t)
   assert.equal(saveCalendarDraft(grid.eventId, draft), false);
   assert.equal(takeCalendarDraft(grid), null);
 });
+
+test("a change of account during consent cannot transfer a draft", (t) => {
+  withTab(t);
+  saveCalendarDraft(grid.eventId, { ...draft, accountId: "ana" });
+  assert.equal(takeCalendarDraft({ ...grid, accountId: "bo" }), null);
+  assert.equal(takeCalendarDraft({ ...grid, accountId: "ana" }), null);
+});
+
+test("login preserves an unfinished event with both date modes in the initiating tab", (t) => {
+  withTab(t);
+  const { saveNewEventDraft, takeNewEventDraft } = require("../src/utils/newEventDraft.ts");
+  const form = {
+    availabilityType: 0,
+    daysOfTheWeek: new Set(["2023-01-02"]),
+    name: "",
+    specificDates: new Set(["2027-03-14"]),
+    timeRange: { startTime: "21:30:00", endTime: "00:00:00" },
+    timeZone: "America/New_York"
+  };
+  assert.equal(saveNewEventDraft(form), true);
+  assert.deepEqual(takeNewEventDraft(), form);
+  assert.equal(takeNewEventDraft(), undefined);
+  saveNewEventDraft({ ...form, timeZone: "Unknown/Zone" });
+  assert.equal(takeNewEventDraft(), undefined);
+});

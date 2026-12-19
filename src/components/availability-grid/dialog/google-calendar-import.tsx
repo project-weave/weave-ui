@@ -58,6 +58,10 @@ export default function GoogleCalendarImport({
       return;
     }
     state.setUserGridState(draft.user);
+    if (useAvailabilityGridStore.getState().user !== draft.user) {
+      toast({ description: "This name is now in use. Choose another name.", variant: "failure" });
+      return;
+    }
     state.setSelectedTimeSlots(draft.selectedTimeSlots);
     state.setLeftMostColumnInView(draft.column);
     if (!result || result === "cancelled") {
@@ -82,7 +86,9 @@ export default function GoogleCalendarImport({
 
   function startImport() {
     const { leftMostColumnInView, selectedTimeSlots, user } = useAvailabilityGridStore.getState();
-    if (!saveCalendarDraft(eventId, { column: leftMostColumnInView, selectedTimeSlots, user })) {
+    if (
+      !saveCalendarDraft(eventId, { accountId: grid.accountId, column: leftMostColumnInView, selectedTimeSlots, user })
+    ) {
       setDialog({ step: "storage" });
       return;
     }

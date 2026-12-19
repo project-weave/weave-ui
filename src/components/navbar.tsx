@@ -1,13 +1,25 @@
 "use client";
 
-import { Menu, Plus, X } from "lucide-react";
+import { ChevronDown, Menu, Plus, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { GoogleLogin, useLoginResult } from "@/components/google-login";
+import ParticipantAvatar from "@/components/participant-avatar";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  MODAL_SIZE
+} from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useLogout, useSession } from "@/hooks/requests/useSession";
+import useAvailabilityGridStore, { isEditMode } from "@/store/availabilityGridStore";
 import { showComingSoon } from "@/utils/comingSoon";
 
 const LINK =
@@ -16,15 +28,50 @@ const MENU_ITEM =
   "w-full rounded-[5px] px-3 py-2.5 text-left text-sm text-black transition-colors hover:bg-light-gray/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
- * Top bar on every page: the Weave logo and wordmark, two info links and Log in (not built yet: they say
- * "Coming soon"). On phones everything but the logo sits in a menu, which also offers "New Weave" away
- * from the home page (on the home page that button lives in the hero).
+ * On phones the navigation and account controls share a single menu.
  */
 export default function NavBar() {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const isHome = pathname === "/";
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const { data: session } = useSession();
+  const logout = useLogout();
+  const user = session?.user;
+  const name = user && ([user.firstName, user.lastName].filter(Boolean).join(" ") || user.email);
+  const canLogin = !!session?.googleLoginOrigin && session.googleLoginOrigin === window.location.origin;
+  const editing = useAvailabilityGridStore((state) => isEditMode(state.mode));
+  useLoginResult();
+
+  const accountActions = user ? (
+    <>
+      <div className="min-w-0 px-3 py-2 text-[13px]">
+        <div className="truncate font-medium">{name}</div>
+        <div className="truncate text-text-light">{user.email}</div>
+      </div>
+      <div className="mx-3 my-1 h-px bg-light-gray" />
+      <Link
+        className={MENU_ITEM}
+        href="/account"
+        onClick={() => {
+          setAccountOpen(false);
+          setMenuOpen(false);
+        }}
+      >
+        My Weaves
+      </Link>
+      <button className={MENU_ITEM} disabled={logout.isPending} onClick={() => logout.mutate()} type="button">
+        {logout.isPending ? "Logging out…" : "Log out"}
+      </button>
+    </>
+  ) : null;
+
+  function openLogin() {
+    setMenuOpen(false);
+    setLoginOpen(true);
+  }
 
   // close the phone menu when the page changes
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -59,7 +106,7 @@ export default function NavBar() {
                 height={13}
                 priority
                 src="/logo-wordmark.svg"
-                width={100}
+                width={76}
               />
             </Link>
             <div className="hidden items-center gap-5 sm:flex">
@@ -73,9 +120,30 @@ export default function NavBar() {
           </div>
 
           <div className="hidden items-center gap-4 sm:flex">
-            <button className={LINK} onClick={comingSoon} type="button">
-              Log in
-            </button>
+            {user && name ? (
+              <Popover onOpenChange={setAccountOpen} open={accountOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    aria-label="Account menu"
+                    className="flex items-center gap-2 rounded-full p-1 pr-2 text-sm hover:bg-input focus-visible:ring-2 focus-visible:ring-primary"
+                    type="button"
+                  >
+                    <ParticipantAvatar className="h-7 w-7 text-xs" name={name} />
+                    <span className="max-w-36 truncate">{user.firstName || name}</span>
+                    <ChevronDown aria-hidden="true" size={14} />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="flex w-64 flex-col gap-0.5 p-1.5" sideOffset={6}>
+                  {accountActions}
+                </PopoverContent>
+              </Popover>
+            ) : (
+              canLogin && (
+                <button className={LINK} onClick={openLogin} type="button">
+                  Log in
+                </button>
+              )
+            )}
           </div>
 
           {/* phones: one menu button, opening a left-aligned list */}
@@ -104,9 +172,13 @@ export default function NavBar() {
               <button className={MENU_ITEM} onClick={comingSoon} type="button">
                 How it works
               </button>
-              <button className={MENU_ITEM} onClick={comingSoon} type="button">
-                Log in
-              </button>
+              {user
+                ? accountActions
+                : canLogin && (
+                    <button className={MENU_ITEM} onClick={openLogin} type="button">
+                      Log in
+                    </button>
+                  )}
               {!isHome && (
                 <>
                   <div className="mx-3 my-1 h-px bg-light-gray" />
@@ -117,6 +189,19 @@ export default function NavBar() {
           </Popover>
         </div>
       </div>
+      <Dialog onOpenChange={setLoginOpen} open={loginOpen}>
+        <DialogContent className={MODAL_SIZE}>
+          <DialogHeader>
+            <DialogTitle>{editing ? "Finish editing first" : "Log in to Weave"}</DialogTitle>
+            <DialogDescription className="text-sm text-text-light">
+              {editing
+                ? "Save or discard your availability before logging in so you don’t lose your selection."
+                : "Create an account or log in to find your events on any device. Google Calendar access is optional."}
+            </DialogDescription>
+          </DialogHeader>
+          {editing ? <Button onClick={() => setLoginOpen(false)}>Back to event</Button> : <GoogleLogin />}
+        </DialogContent>
+      </Dialog>
     </nav>
   );
 }

@@ -66,7 +66,7 @@ const useAvailabilityGridStore = create<AvailabilityGridState>()(
   subscribeWithSelector(
     persist(
       (set, get) => ({
-        ...createSelectedTimeSlotsSlice(set, get),
+        ...createSelectedTimeSlotsSlice(set),
         ...createEventDataSlice(set, get),
         ...createViewWindowSlice(set, get),
         addTimeZone: (timeZone: string) => {
@@ -146,10 +146,9 @@ const useAvailabilityGridStore = create<AvailabilityGridState>()(
         setUserFilter: (userFilter: string[]) => set({ userFilter }),
         setUserGridState: (user: string) => {
           if (get().isSavingAvailability) return;
-          const userResponse = (get().eventData.eventResponses || []).find(({ alias }) => {
-            // TODO: use user_id as well when logged in users functionality is implemented
-            return user === alias;
-          });
+          const { accountId, eventResponses } = get().eventData;
+          const userResponse = eventResponses.find(({ alias }) => user === alias);
+          if (userResponse && (accountId ? !userResponse.isMine : userResponse.isAccount)) return;
           set({
             hoveredTimeSlot: null,
             mode: AvailabilityGridMode.EDIT,
