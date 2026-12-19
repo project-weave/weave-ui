@@ -86,7 +86,9 @@ export default function TimeZoneList({ disabledTimeZones = [], eventTimeZone, on
   }, [selected]);
 
   function filter(value: string, query: string) {
-    const option = optionsByValue.get(value.replace(RECENT_PREFIX, "").replace(POPULAR_PREFIX, ""));
+    // cmdk preserves the case of IDs such as America/New_York.
+    const key = value.toLowerCase().replace(RECENT_PREFIX, "").replace(POPULAR_PREFIX, "");
+    const option = optionsByValue.get(key);
     if (!option) return 0;
     // cmdk sorts by this score: abbreviations first, then names and cities starting with what was typed
     return scoreTimeZone(option, query) / 3;
